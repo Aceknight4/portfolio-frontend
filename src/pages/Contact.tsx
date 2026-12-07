@@ -1,178 +1,138 @@
-import { useState, FormEvent, useEffect } from 'react';
-import { sendContact, getProfile } from '../api';
-import { Profile } from '../types';
+import { FormEvent, useState } from 'react';
+import { getProfile, sendContact } from '../api';
+import { ApiError } from '../lib/http';
+import { useAsync } from '../hooks/useAsync';
+
+const MIN_MESSAGE = 10; // mirrors the API's validation
+
+type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 export default function Contact() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [form, setForm]       = useState({ name: '', email: '', message: '' });
-  const [status, setStatus]   = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
-
-  useEffect(() => {
-    getProfile().then(setProfile).catch(console.error);
-  }, []);
+  // Contact details are a nicety: if the profile can't load the form still works.
+  const { data: profile } = useAsync(signal => getProfile(signal));
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState<Status>('idle');
+  const [errorText, setErrorText] = useState('');
+  const [touched, setTouched] = useState(false);
 
   const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleSubmit = async (e: FormEvent) => {
+  const messageTooShort = form.message.trim().length < MIN_MESSAGE;
+  const showMessageError = touched && messageTooShort;
+  const mailto = profile?.email ? `mailto:${profile.email}` : '';
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setStatus('loading');
+    setTouched(true);
+    if (messageTooShort) return;
+    setStatus('sending');
     try {
-      await sendContact(form);
+      await sendContact({ name: form.name.trim(), email: form.email.trim(), message: form.message.trim() });
       setStatus('sent');
       setForm({ name: '', email: '', message: '' });
-    } catch {
+      setTouched(false);
+    } catch (err) {
+      setErrorText(
+        err instanceof ApiError && err.kind === 'http' && err.status && err.status < 500 && err.message
+          ? err.message
+          : 'The message could not be sent right now.',
+      );
       setStatus('error');
     }
   };
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Get in touch</h1>
-        <p>Have a project in mind? Let's talk.</p>
-      </div>
+    <div className="bp-page">
+      <div className="bp-section">
+        <header className="bp-page-head">
+          <span className="bp-eyebrow">Contact</span>
+          <h1>Get in touch</h1>
+          <p>Have a project or a role in mind? Let's talk.</p>
+        </header>
 
-      <div className="contact-grid">
+        <div className="bp-contact-grid">
+          <div className="bp-contact-info">
+            <h2>Let's work together</h2>
+            <p>
+              I'm available for remote contracts and relocation — security automation, SOC tooling,
+              web applications and APIs. I usually reply within 24 hours.
+            </p>
 
-        {/* ── Left side ──────────────────────── */}
-        <div className="contact-info">
-          <h2>Let's work together</h2>
-          <p>
-            I'm available for freelance contracts, remote positions,
-            and relocation. Whether you need a web application, a
-            REST API, or security automation — reach out and I'll
-            respond within 24 hours.
-          </p>
+            <dl className="bp-contact-list">
+              {profile?.email && (
+                <div><dt>Email</dt><dd><a className="bp-link" href={mailto}>{profile.email}</a></dd></div>
+              )}
+              {profile?.github_url && (
+                <div><dt>GitHub</dt><dd>
+                  <a className="bp-link" href={profile.github_url} target="_blank" rel="noreferrer noopener">
+                    {profile.github_url.replace(/^https?:\/\//, '')}
+                  </a></dd></div>
+              )}
+              {profile?.linkedin_url && (
+                <div><dt>LinkedIn</dt><dd>
+                  <a className="bp-link" href={profile.linkedin_url} target="_blank" rel="noreferrer noopener">
+                    {profile.linkedin_url.replace(/^https?:\/\/(www\.)?/, '')}
+                  </a></dd></div>
+              )}
+              {profile?.location && <div><dt>Location</dt><dd>{profile.location}</dd></div>}
+            </dl>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1.5rem' }}>
-            {profile?.email && (
-              <a href={`mailto:${profile.email}`} style={linkStyle}>
-                <div style={iconBox('#eff6ff', '#1d4ed8')}>@</div>
-                <div>
-                  <div style={linkLabel}>Email</div>
-                  <div style={linkValue}>{profile.email}</div>
-                </div>
-              </a>
-            )}
-            {profile?.github_url && (
-              <a href={profile.github_url} target="_blank" rel="noreferrer" style={linkStyle}>
-                <div style={iconBox('#f0fdf4', '#15803d')}>gh</div>
-                <div>
-                  <div style={linkLabel}>GitHub</div>
-                  <div style={linkValue}>github.com/Aceknight4</div>
-                </div>
-              </a>
-            )}
-            {profile?.linkedin_url && (
-              <a href={profile.linkedin_url} target="_blank" rel="noreferrer" style={linkStyle}>
-                <div style={iconBox('#eff6ff', '#1d4ed8')}>in</div>
-                <div>
-                  <div style={linkLabel}>LinkedIn</div>
-                  <div style={linkValue}>Seppo Anel Graph Mbake</div>
-                </div>
-              </a>
-            )}
-            {profile?.location && (
-              <div style={linkStyle}>
-                <div style={iconBox('#fdf4ff', '#7e22ce')}>📍</div>
-                <div>
-                  <div style={linkLabel}>Location</div>
-                  <div style={linkValue}>{profile.location}</div>
-                </div>
+            {profile?.available_for_work && (
+              <div className="bp-availability">
+                <strong>Currently available</strong>
+                Open to remote contracts and relocation.
               </div>
             )}
           </div>
 
-          {/* availability card */}
-          {profile?.available_for_work && (
-            <div style={{
-              marginTop: '2rem',
-              background: 'linear-gradient(135deg, #0f172a, #1a3a5c)',
-              borderRadius: 'var(--radius)',
-              padding: '1.25rem',
-              color: '#fff',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#4ade80', animation: 'pulse 1.5s infinite' }} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#4ade80' }}>Currently available</span>
-              </div>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,.7)', lineHeight: 1.6 }}>
-                Open to freelance contracts, remote positions, and relocation to Europe or within Africa.
+          <form className="bp-form" onSubmit={submit} noValidate>
+            <div className="bp-field">
+              <label htmlFor="c-name">Your name</label>
+              <input id="c-name" name="name" autoComplete="name" required
+                     value={form.name} onChange={change} />
+            </div>
+            <div className="bp-field">
+              <label htmlFor="c-email">Email address</label>
+              <input id="c-email" name="email" type="email" autoComplete="email" required
+                     value={form.email} onChange={change} />
+            </div>
+            <div className="bp-field">
+              <label htmlFor="c-message">Tell me about your project</label>
+              <textarea id="c-message" name="message" rows={6} required
+                        value={form.message} onChange={change}
+                        onBlur={() => form.message && setTouched(true)}
+                        aria-invalid={showMessageError}
+                        aria-describedby="c-message-help" />
+              <p id="c-message-help" className={showMessageError ? 'bp-field__error' : 'bp-field__hint'}>
+                {showMessageError
+                  ? `Please write at least ${MIN_MESSAGE} characters.`
+                  : `At least ${MIN_MESSAGE} characters.`}
               </p>
             </div>
-          )}
-        </div>
 
-        {/* ── Right side — form ──────────────── */}
-        <div className="contact-form">
-          {status === 'sent' && (
-            <div className="success">
-              ✓ Message sent. I'll be in touch within 24 hours.
+            <div role="status" aria-live="polite">
+              {status === 'sent' && (
+                <p className="bp-form__status bp-form__status--ok">
+                  Message sent. I'll be in touch within 24 hours.
+                </p>
+              )}
             </div>
-          )}
-          {status === 'error' && (
-            <div className="err">Something went wrong. Try again or email me directly.</div>
-          )}
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>Your name</label>
-              <input name="name" value={form.name} onChange={change} required placeholder="John Smith" />
+            <div role="alert">
+              {status === 'error' && (
+                <p className="bp-form__status bp-form__status--error">
+                  {errorText}{' '}
+                  {mailto && <>You can email me directly at <a className="bp-link" href={mailto}>{profile?.email}</a>.</>}
+                </p>
+              )}
             </div>
-            <div className="form-group">
-              <label>Email address</label>
-              <input name="email" type="email" value={form.email} onChange={change} required placeholder="john@company.com" />
-            </div>
-            <div className="form-group">
-              <label>Tell me about your project</label>
-              <textarea name="message" value={form.message} onChange={change} required rows={6}
-                placeholder="What do you need built? What's your timeline and budget?" />
-            </div>
-            <button type="submit" className="btn btn-blue"
-              style={{ width: '100%', justifyContent: 'center', padding: '12px' }}
-              disabled={status === 'loading'}>
-              {status === 'loading' ? 'Sending...' : 'Send message →'}
+
+            <button type="submit" className="bp-btn bp-btn--accent" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Sending…' : 'Send message →'}
             </button>
           </form>
         </div>
-
       </div>
     </div>
   );
 }
-
-const linkStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 12,
-  textDecoration: 'none',
-  color: 'var(--text)',
-};
-
-const linkLabel: React.CSSProperties = {
-  fontSize: 11,
-  color: 'var(--muted)',
-  textTransform: 'uppercase',
-  letterSpacing: '.05em',
-  marginBottom: 2,
-};
-
-const linkValue: React.CSSProperties = {
-  fontSize: 14,
-  color: 'var(--text)',
-  fontWeight: 500,
-};
-
-const iconBox = (bg: string, color: string): React.CSSProperties => ({
-  width: 40,
-  height: 40,
-  borderRadius: 8,
-  background: bg,
-  color: color,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontSize: 12,
-  fontWeight: 700,
-  flexShrink: 0,
-});

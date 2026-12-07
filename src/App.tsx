@@ -16,13 +16,16 @@ import ExperienceManager   from './dashboard/ExperienceManager';
 import MessagesInbox       from './dashboard/MessagesInbox';
 import ProfileEditor       from './dashboard/ProfileEditor';
 import Footer from './components/Footer';
+import { ApiStatusProvider, ApiStatusBanner } from './components/ApiStatus';
 
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <a href="#main" className="bp-skip-link">Skip to content</a>
       <Navbar />
-      {children}
+      <ApiStatusBanner />
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
     </>
   );
@@ -31,6 +34,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <ApiStatusProvider>
       <BrowserRouter>
         <Routes>
           {/* public */}
@@ -51,6 +55,7 @@ export default function App() {
           <Route path="/dashboard/profile" element={<ProtectedRoute><ProfileEditor /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
+      </ApiStatusProvider>
     </AuthProvider>
   );
 }

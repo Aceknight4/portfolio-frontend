@@ -1,23 +1,23 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getProfile, getProjects } from '../api';
-import { Profile, Project } from '../types';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { getAllProjects, getProfile } from '../api';
+import { useAsync } from '../hooks/useAsync';
+import { pickFeatured } from '../lib/portfolio';
 import ProjectCard from '../components/ProjectCard';
+import { ErrorNotice, Loading } from '../components/States';
 import './Home.css';
 
 export default function Home() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [featured, setFeatured] = useState<Project[]>([]);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    getProfile().then(setProfile).catch(console.error);
-    getProjects({ featured: 'true' })
-      .then(d => setFeatured(d.results))
-      .catch(console.error);
-  }, []);
+  // Profile and projects load independently; a failure in one never blanks the other.
+  const { data: profile } = useAsync(signal => getProfile(signal));
+  const projectsState = useAsync(signal => getAllProjects(signal));
+  const featured = useMemo(() => pickFeatured(projectsState.data ?? []), [projectsState.data]);
 
   const whyItems = [
+    {
+      title: 'Security automation',
+      desc: 'I turn repetitive SOC work — log triage, detection rules, alert enrichment — into scripts and pipelines that run on their own.',
+    },
     {
       title: 'Security-first thinking',
       desc: 'Every application I build benefits from a cybersecurity background. I think about auth, permissions, and data protection by default.',
@@ -37,7 +37,7 @@ export default function Home() {
   ];
 
   const stats = [
-    { num: '6+', label: 'Projects built' },
+    { num: '6', label: 'Projects built' },
     { num: '2+', label: 'Years experience' },
     { num: '15+', label: 'Technologies' },
     { num: '1', label: 'ISO/IEC 27001 cert' },
@@ -51,20 +51,20 @@ export default function Home() {
           {profile?.available_for_work && (
             <div className="bp-hero__badge">
               <span className="bp-hero__dot" />
-              Available for freelance work
+              Available for remote contracts
             </div>
           )}
           <h1 className="bp-hero__title">
-            {profile?.name.split(' ').slice(0, 2).join(' ') ?? 'Anel Graph'}
+            {profile?.name?.split(' ').slice(0, 2).join(' ') || 'Seppo Anel'}
             <br />
-            <span className="bp-hero__role">Full-stack developer</span>
+            <span className="bp-hero__role">SOC Analyst &amp; Security Automation Engineer</span>
           </h1>
           <p className="bp-hero__sub">{profile?.headline}</p>
-          <p className="bp-hero__location">{profile?.location} · Open to remote &amp; relocation</p>
+          <p className="bp-hero__location">{profile?.location || 'Buea, Cameroon'} · Open to remote &amp; relocation</p>
           {profile?.bio && <p className="bp-hero__bio">{profile.bio}</p>}
           <div className="bp-hero__actions">
-            <a href="/projects" className="bp-btn bp-btn--primary">View my work</a>
-            <a href="/contact" className="bp-btn bp-btn--secondary">Hire me</a>
+            <Link to="/projects" className="bp-btn bp-btn--primary">View my work</Link>
+            <Link to="/contact" className="bp-btn bp-btn--secondary">Hire me</Link>
             {profile?.github_url && (
               <a href={profile.github_url} target="_blank" rel="noreferrer" className="bp-btn bp-btn--secondary">
                 GitHub ↗
@@ -87,22 +87,20 @@ export default function Home() {
       </section>
 
       {/* — FEATURED PROJECTS — */}
-      {featured.length > 0 && (
-        <section className="bp-projects-section">
-          <div className="bp-projects-section__head">
-            <h2>Featured projects</h2>
-            <p>Things I've built — click any card to see more</p>
-          </div>
-          <div className="bp-projects-grid">
-            {featured.map(p => (
-              <ProjectCard key={p.id} project={p} onClick={() => navigate(`/projects/${p.id}`)} />
-            ))}
-          </div>
-          <div className="bp-projects-section__cta">
-            <a href="/projects" className="bp-btn bp-btn--secondary">See all projects →</a>
-          </div>
-        </section>
-      )}
+      <section className="bp-projects-section" aria-labelledby="featured-heading">
+        <div className="bp-projects-section__head">
+          <h2 id="featured-heading">Featured projects</h2>
+          <p>Security and automation work first — select a card to see more</p>
+        </div>
+        {projectsState.loading && !projectsState.data && <Loading label="Loading projects…" cards={3} />}
+        {projectsState.error && (
+          <ErrorNotice error={projectsState.error} what="projects" onRetry={projectsState.retry} />
+        )}
+        {featured.length > 0 && <div className="bp-card-grid">{featured.map(p => <ProjectCard key={p.id} project={p} />)}</div>}
+        <div className="bp-projects-section__cta">
+          <Link to="/projects" className="bp-btn bp-btn--secondary">See all projects →</Link>
+        </div>
+      </section>
 
       {/* — WHY WORK WITH ME — */}
       <section className="bp-why-section">
@@ -131,4 +129,4 @@ export default function Home() {
       </section>
     </div>
   );
-}
+}

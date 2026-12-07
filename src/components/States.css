@@ -1,0 +1,117 @@
+/* Loading / error / empty states and the API status banner. Blueprint tokens only. */
+
+.bp-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid var(--bp-line);
+  border-top-color: var(--bp-accent);
+  border-radius: 50%;
+  animation: bp-spin 0.8s linear infinite;
+}
+
+@keyframes bp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── banner ───────────────────────────────────────────────── */
+.bp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 32px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--bp-ink);
+  background: var(--bp-accent-tint);
+  border-bottom: 1px solid var(--bp-line);
+}
+
+.bp-banner--warn {
+  background: var(--bp-warn-bg, #FFF4E0);
+  color: var(--bp-warn-ink, #5C3A00);
+}
+
+.bp-banner__action {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.bp-banner__action:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ── state notices ────────────────────────────────────────── */
+.bp-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-direction: column;
+  padding: 56px 16px;
+  text-align: center;
+  color: var(--bp-muted);
+  font-size: 15px;
+}
+
+.bp-state--loading {
+  flex-direction: row;
+  padding: 24px 0 32px;
+}
+
+.bp-state--error {
+  color: var(--bp-ink);
+  border: 1px solid var(--bp-danger, #B42318);
+  border-radius: 2px;
+  background: var(--bp-surface);
+}
+
+/* ── skeleton ─────────────────────────────────────────────── */
+.bp-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.bp-skeleton {
+  height: 260px;
+  border: 1px solid var(--bp-line);
+  background: linear-gradient(
+    100deg,
+    var(--bp-surface) 30%,
+    var(--bp-accent-tint) 50%,
+    var(--bp-surface) 70%
+  );
+  background-size: 200% 100%;
+  animation: bp-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes bp-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-spinner,
+  .bp-skeleton {
+    animation: none;
+  }
+}
+
+[data-theme='dark'] .bp-banner--warn {
+  --bp-warn-bg: #3A2E12;
+  --bp-warn-ink: #FFE2A8;
+}
+[data-theme='dark'] .bp-banner__action:hover {
+  background: rgba(255, 255, 255, 0.08);
+}

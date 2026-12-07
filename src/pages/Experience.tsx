@@ -1,44 +1,39 @@
-import { useState, useEffect } from 'react';
-import { getExperience } from '../api';
-import { Experience } from '../types';
-
-function formatDate(date: string | null, isCurrent: boolean): string {
-  if (isCurrent) return 'Present';
-  if (!date) return '';
-  return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
-}
+import { getAllExperience } from '../api';
+import { useAsync } from '../hooks/useAsync';
+import { Empty, ErrorNotice, Loading } from '../components/States';
+import { formatRange } from '../lib/portfolio';
 
 export default function ExperiencePage() {
-  const [experience, setExperience] = useState<Experience[]>([]);
-
-  useEffect(() => {
-    getExperience().then(d => setExperience(d.results)).catch(console.error);
-  }, []);
+  const { data, error, loading, retry } = useAsync(signal => getAllExperience(signal));
 
   return (
-    <div className="page-sm">
-      <div className="page-header">
-        <h1>Work Experience</h1>
-        <p>My professional background and career history</p>
-      </div>
+    <div className="bp-page">
+      <div className="bp-section bp-section--narrow">
+        <header className="bp-page-head">
+          <span className="bp-eyebrow">Career</span>
+          <h1>Work experience</h1>
+          <p>My professional background and career history.</p>
+        </header>
 
-      <div className="timeline">
-        {experience.map(exp => (
-          <div key={exp.id} className="timeline-item">
-            <div className={`timeline-dot ${exp.is_current ? 'current' : ''}`} />
-            <div className="dates">
-              {formatDate(exp.start_date, false)} — {formatDate(exp.end_date, exp.is_current)}
-              {exp.is_current && (
-                <span style={{ marginLeft: 8, background: '#f0fdf4', color: '#16a34a', fontSize: 10, padding: '2px 8px', borderRadius: 99 }}>
-                  Current
-                </span>
-              )}
-            </div>
-            <div className="role">{exp.role}</div>
-            <div className="company">{exp.company}</div>
-            <div className="desc">{exp.description}</div>
-          </div>
-        ))}
+        {loading && !data && <Loading label="Loading experience…" />}
+        {error && <ErrorNotice error={error} what="experience" onRetry={retry} />}
+        {data && data.length === 0 && <Empty>No experience has been published yet.</Empty>}
+
+        {data && data.length > 0 && (
+          <ol className="bp-timeline">
+            {data.map(exp => (
+              <li key={exp.id} className={`bp-timeline__item${exp.is_current ? ' bp-timeline__item--current' : ''}`}>
+                <p className="bp-timeline__dates">
+                  {formatRange(exp.start_date, exp.end_date, exp.is_current)}
+                  {exp.is_current && <span className="bp-chip">Current</span>}
+                </p>
+                <h2 className="bp-timeline__role">{exp.role}</h2>
+                <p className="bp-timeline__company">{exp.company}</p>
+                <p className="bp-timeline__desc">{exp.description}</p>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </div>
   );

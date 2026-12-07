@@ -1,0 +1,532 @@
+/*
+  Blueprint theme - shared page styles
+  -------------------------------------
+  Layout, filters, skills, timeline, contact and detail pages, plus the
+  accessibility helpers. Imported once from src/index.css, right after
+  theme.css. Everything is prefixed "bp-" and reads theme.css tokens, so
+  dark mode needs no extra work beyond the few overrides at the bottom.
+*/
+
+:root {
+  --bp-danger:  #B42318;
+  --bp-success: #0B6B4F;
+}
+[data-theme='dark'] {
+  --bp-danger:  #FF9B8F;
+  --bp-success: #5BE3B0;
+  color-scheme: dark;
+}
+
+/* Old global `body { background }` rules load after theme.css; this one is
+   more specific, so dark mode also covers overscroll and short pages. */
+[data-theme='dark'] body {
+  background: var(--bp-bg);
+  color: var(--bp-ink);
+}
+
+/* ── accessibility helpers ───────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 3px;
+}
+
+.bp-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bp-skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 1000;
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--bp-bg);
+  background: var(--bp-ink);
+  border-radius: 2px;
+  text-decoration: none;
+}
+.bp-skip-link:focus {
+  top: 12px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+.bp-link {
+  color: var(--bp-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bp-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Sticky header (keeps the nav reachable while scrolling long pages). */
+.bp-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* ── page scaffolding ────────────────────────────────────── */
+.bp-section {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 72px 32px 96px;
+}
+.bp-section--narrow {
+  max-width: 760px;
+}
+
+.bp-page-head {
+  margin-bottom: 36px;
+}
+.bp-page-head h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 6vw, 52px);
+  line-height: 1.1;
+  margin: 10px 0 12px;
+  color: var(--bp-ink);
+}
+.bp-page-head p {
+  color: var(--bp-muted);
+  font-size: 17px;
+  max-width: 620px;
+}
+
+/* ── project grid (real gaps, so partial last rows look intentional) ── */
+.bp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.bp-card-grid .bp-project-card {
+  border: 1px solid var(--bp-line);
+}
+
+.bp-project-card {
+  position: relative;
+}
+.bp-project-card:hover {
+  border-color: var(--bp-accent);
+}
+.bp-project-card:focus-within {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+/* Whole card is clickable through the title link (keyboard + screen reader friendly). */
+.bp-project-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+.bp-project-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.bp-project-card__title a:focus-visible {
+  outline: none;
+}
+.bp-project-card__link {
+  position: relative;
+  z-index: 1;
+}
+
+.bp-project-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bp-project-card__focus {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bp-ink);
+  border: 1px solid var(--bp-accent);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+/* ── filters (pill shape from the AnelGraph design) ──────── */
+.bp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.bp-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--bp-ink);
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.bp-filter:hover {
+  border-color: var(--bp-accent);
+}
+.bp-filter[aria-pressed='true'] {
+  color: var(--bp-bg);
+  background: var(--bp-ink);
+  border-color: var(--bp-ink);
+}
+[data-theme='dark'] .bp-filter[aria-pressed='true'] {
+  color: #0B0F10;
+  background: var(--bp-accent);
+  border-color: var(--bp-accent);
+}
+.bp-filter__count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* ── skills ──────────────────────────────────────────────── */
+.bp-skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.bp-skill-group {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  padding: 24px;
+}
+.bp-skill-group--primary {
+  grid-column: 1 / -1;
+  border-top: 3px solid var(--bp-accent);
+}
+.bp-skill-group h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  margin-bottom: 4px;
+  color: var(--bp-ink);
+}
+.bp-skill-group__note {
+  font-size: 14px;
+  color: var(--bp-muted);
+  margin-bottom: 12px;
+}
+.bp-skill-group ul {
+  list-style: none;
+}
+.bp-skill-group--primary ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  column-gap: 32px;
+}
+.bp-skill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bp-line);
+  font-size: 15px;
+}
+.bp-skill__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bp-muted);
+}
+.bp-meter {
+  display: inline-flex;
+  gap: 3px;
+}
+.bp-meter i {
+  display: block;
+  width: 14px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--bp-line);
+}
+.bp-meter i.is-on {
+  background: var(--bp-accent);
+}
+
+/* ── experience timeline ─────────────────────────────────── */
+.bp-timeline {
+  list-style: none;
+  position: relative;
+  padding-left: 28px;
+  border-left: 1px solid var(--bp-line);
+}
+.bp-timeline__item {
+  position: relative;
+  padding-bottom: 40px;
+}
+.bp-timeline__item:last-child {
+  padding-bottom: 0;
+}
+.bp-timeline__item::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bp-bg);
+  border: 2px solid var(--bp-muted);
+}
+.bp-timeline__item--current::before {
+  border-color: var(--bp-accent);
+  background: var(--bp-accent);
+}
+.bp-timeline__dates {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bp-muted);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bp-timeline__role {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  margin: 6px 0 2px;
+  color: var(--bp-ink);
+}
+.bp-timeline__company {
+  color: var(--bp-accent);
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.bp-timeline__desc {
+  color: var(--bp-muted);
+  font-size: 15px;
+  max-width: 640px;
+}
+
+/* ── contact ─────────────────────────────────────────────── */
+.bp-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 56px;
+}
+.bp-contact-info h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+.bp-contact-info p {
+  color: var(--bp-muted);
+}
+.bp-contact-list {
+  list-style: none;
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.bp-contact-list dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bp-muted);
+}
+.bp-contact-list dd {
+  font-size: 15px;
+  color: var(--bp-ink);
+  overflow-wrap: anywhere;
+}
+.bp-availability {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--bp-accent);
+  background: var(--bp-accent-tint);
+  font-size: 14px;
+}
+.bp-availability strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bp-accent);
+}
+
+.bp-form {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+}
+.bp-field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.bp-field input,
+.bp-field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--bp-ink);
+  background: var(--bp-bg);
+  border: 1px solid var(--bp-line);
+  border-radius: 2px;
+  padding: 11px 12px;
+}
+.bp-field textarea {
+  resize: vertical;
+  min-height: 150px;
+}
+.bp-field input:focus,
+.bp-field textarea:focus {
+  border-color: var(--bp-accent);
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 0;
+}
+.bp-field [aria-invalid='true'] {
+  border-color: var(--bp-danger);
+}
+.bp-field__error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--bp-danger);
+}
+.bp-field__hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--bp-muted);
+}
+.bp-form__status {
+  padding: 12px 14px;
+  font-size: 14px;
+  border: 1px solid;
+  border-radius: 2px;
+}
+.bp-form__status--ok {
+  color: var(--bp-success);
+  border-color: var(--bp-success);
+}
+.bp-form__status--error {
+  color: var(--bp-danger);
+  border-color: var(--bp-danger);
+}
+.bp-form button[type='submit'] {
+  justify-self: start;
+}
+.bp-form button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ── project detail ──────────────────────────────────────── */
+.bp-detail__back {
+  display: inline-block;
+  margin-bottom: 28px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.bp-detail h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 6vw, 48px);
+  line-height: 1.1;
+  margin: 14px 0 8px;
+}
+.bp-detail__meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--bp-muted);
+  margin-bottom: 28px;
+}
+.bp-detail__body {
+  font-size: 17px;
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+.bp-detail h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bp-accent);
+  margin-bottom: 12px;
+}
+.bp-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+.bp-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── dark-mode corrections ───────────────────────────────── */
+/* theme.css sets white button text on the accent; the dark accent is light. */
+[data-theme='dark'] .bp-btn--accent {
+  color: #0B0F10;
+}
+/* Fixed light category chips would glare on dark surfaces. */
+[data-theme='dark'] .bp-cat-web_app { color: #A9C1FF; background: rgba(96, 140, 255, 0.16); }
+[data-theme='dark'] .bp-cat-api     { color: #7EE0C0; background: rgba(62, 214, 160, 0.14); }
+[data-theme='dark'] .bp-cat-tool    { color: #CDB4FF; background: rgba(160, 120, 255, 0.16); }
+
+/* ── responsive ──────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .bp-section {
+    padding: 48px 20px 72px;
+  }
+  .bp-contact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .bp-banner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .bp-card-grid,
+  .bp-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+  .bp-form {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

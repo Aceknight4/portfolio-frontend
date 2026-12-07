@@ -1,65 +1,77 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getProjects } from '../api';
-import { Project } from '../types';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { getAllProjects } from '../api';
+import { useAsync } from '../hooks/useAsync';
 import ProjectCard from '../components/ProjectCard';
-
-const FILTERS: { label: string; value: string }[] = [
-  { label: 'All',      value: '' },
-  { label: 'Web Apps', value: 'web_app' },
-  { label: 'APIs',     value: 'api' },
-  { label: 'Tools',    value: 'tool' },
-];
+import { Empty, ErrorNotice, Loading } from '../components/States';
+import {
+  CATEGORY_FILTERS, CategoryFilter, countByCategory, filterProjects, isCategoryFilter, sortProjects,
+} from '../lib/portfolio';
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading,  setLoading]  = useState(true);
-  const [filter,   setFilter]   = useState('');
-  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('category');
+  const filter: CategoryFilter = isCategoryFilter(requested) ? requested : 'all';
 
-  useEffect(() => {
-    setLoading(true);
-    const params: Record<string, string> = {};
-    if (filter) params['category'] = filter;
-    getProjects(params)
-      .then(d => setProjects(d.results))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [filter]);
+  // One request for everything; filtering is instant and works without a round-trip.
+  const { data, error, loading, retry } = useAsync(signal => getAllProjects(signal));
+
+  const projects = useMemo(() => sortProjects(data ?? []), [data]);
+  const counts = useMemo(() => countByCategory(projects), [projects]);
+  const visible = useMemo(() => filterProjects(projects, filter), [projects, filter]);
+
+  const choose = (value: CategoryFilter) => {
+    const next = new URLSearchParams(params);
+    if (value === 'all') next.delete('category');
+    else next.set('category', value);
+    setParams(next, { replace: true });
+  };
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Projects</h1>
-        <p>Security tools, web applications, and APIs I've built</p>
-      </div>
+    <div className="bp-page">
+      <div className="bp-section">
+        <header className="bp-page-head">
+          <span className="bp-eyebrow">Work</span>
+          <h1>Projects</h1>
+          <p>Security automation, web applications, and APIs I've built — security work first.</p>
+        </header>
 
-      <div className="filter-bar">
-        {FILTERS.map(f => (
-          <button
-            key={f.value}
-            className={`filter-btn ${filter === f.value ? 'active' : ''}`}
-            onClick={() => setFilter(f.value)}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+        <div className="bp-filters" role="group" aria-label="Filter projects by category">
+          {CATEGORY_FILTERS.map(f => (
+            <button
+              key={f.value}
+              type="button"
+              className="bp-filter"
+              aria-pressed={filter === f.value}
+              onClick={() => choose(f.value)}
+            >
+              {f.label}
+              {data && <span className="bp-filter__count" aria-hidden="true">{counts[f.value]}</span>}
+            </button>
+          ))}
+        </div>
 
-      {loading && <div className="loading">Loading projects...</div>}
+        {loading && !data && <Loading label="Loading projects…" cards={6} />}
+        {error && <ErrorNotice error={error} what="projects" onRetry={retry} />}
 
-      {!loading && projects.length === 0 && (
-        <div className="empty">No projects found.</div>
-      )}
-
-      <div className="cards-grid">
-        {projects.map(p => (
-          <ProjectCard
-            key={p.id}
-            project={p}
-            onClick={() => navigate(`/projects/${p.id}`)}
-          />
-        ))}
+        {data && (
+          <>
+            <p className="bp-visually-hidden" role="status" aria-live="polite">
+              Showing {visible.length} of {projects.length} projects
+            </p>
+            {visible.length === 0 ? (
+              <Empty>
+                {projects.length === 0
+                  ? 'No projects have been published yet.'
+                  : 'No projects in this category.'}
+              </Empty>
+            ) : (
+              <div className="bp-card-grid">
+                {visible.map(p => <ProjectCard key={p.id} project={p} />)}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

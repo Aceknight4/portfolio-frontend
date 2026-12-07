@@ -21,12 +21,12 @@ export default function Navbar() {
     isActive ? 'bp-navbar__link bp-navbar__link--active' : 'bp-navbar__link';
 
   return (
-    <nav className="bp-navbar">
+    <nav className="bp-navbar" aria-label="Primary">
       <NavLink to="/" className="bp-navbar__logo" end onClick={closeMenu}>
         Anel<span>Graph</span>
       </NavLink>
 
-      <div className={`bp-navbar__links ${menuOpen ? 'bp-navbar__links--open' : ''}`}>
+      <div id="primary-links" className={`bp-navbar__links ${menuOpen ? 'bp-navbar__links--open' : ''}`}>
         <NavLink to="/projects"   className={navClass} onClick={closeMenu}>Projects</NavLink>
         <NavLink to="/skills"     className={navClass} onClick={closeMenu}>Skills</NavLink>
         <NavLink to="/experience" className={navClass} onClick={closeMenu}>Experience</NavLink>
@@ -49,10 +49,11 @@ export default function Navbar() {
           onClick={() => setMenuOpen(o => !o)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
+          aria-controls="primary-links"
         >
           {menuOpen ? '✕' : '☰'}
         </button>
       </div>
     </nav>
   );
-}
+}

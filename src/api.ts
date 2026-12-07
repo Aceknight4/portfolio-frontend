@@ -2,8 +2,11 @@ import {
   Profile, Project, Skill, Experience,
   ContactMessage, ContactPayload, PaginatedResponse
 } from './types';
+import { request, checkHealth, ApiHealth } from './lib/http';
 
-const BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api';
+// Production URL comes from REACT_APP_API_URL (Netlify env var, or .env.production).
+// The localhost fallback is for `npm start` against a local Django only.
+const BASE = (process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
 const token    = (): string | null  => localStorage.getItem('token');
 const headers  = (): HeadersInit    => ({
@@ -25,57 +28,78 @@ export const login = async (username: string, password: string): Promise<string>
 };
 
 // ── public ──────────────────────────────────────────────────────────────────
+// These go through lib/http.ts: long cold-start timeout, retries on transient
+// failures, and typed ApiErrors (callers must surface them - never swallow).
 
-export const getProfile = async (): Promise<Profile> => {
-  const res = await fetch(`${BASE}/profile/`);
-  if (!res.ok) throw new Error('Profile not found');
-  return res.json();
-};
-export const getProject = async (id: number): Promise<Project> => {
-  const res = await fetch(`${BASE}/projects/${id}/`);
-  if (!res.ok) throw new Error('Project not found');
-  return res.json() as Promise<Project>;
+export const API_BASE = BASE;
+
+let warmUp: Promise<ApiHealth> | null = null;
+
+/**
+ * Health-check request that wakes the free instance. Shared: every caller gets
+ * the same in-flight promise. Pass force=true to try again after a failure.
+ */
+export const wakeApi = (force = false): Promise<ApiHealth> => {
+  if (!warmUp || force) warmUp = checkHealth(BASE);
+  return warmUp;
 };
 
-export const getProjects = async (params: Record<string,string> = {}): Promise<PaginatedResponse<Project>> => {
-  const qs  = new URLSearchParams(params).toString();
-  const res = await fetch(`${BASE}/projects/${qs ? '?' + qs : ''}`);
-  if (!res.ok) throw new Error('Could not load projects');
-  const data = await res.json();
-  // handle both paginated and plain array responses
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data };
+const asPage = <T>(data: PaginatedResponse<T> | T[]): PaginatedResponse<T> =>
+  Array.isArray(data)
+    ? { count: data.length, next: null, previous: null, results: data }
+    : data;
+
+const getPage = async <T>(
+  resource: string,
+  params: Record<string, string> = {},
+  signal?: AbortSignal,
+): Promise<PaginatedResponse<T>> => {
+  const qs = new URLSearchParams(params).toString();
+  const data = await request<PaginatedResponse<T> | T[]>(
+    `${BASE}/${resource}/${qs ? '?' + qs : ''}`,
+    { signal },
+  );
+  return asPage(data);
+};
+
+const MAX_PAGES = 20;
+
+/** Every row of a paginated resource (follows `next` by page number). */
+const getAll = async <T>(
+  resource: string,
+  params: Record<string, string> = {},
+  signal?: AbortSignal,
+): Promise<T[]> => {
+  const rows: T[] = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const data = await getPage<T>(resource, { ...params, page: String(page) }, signal);
+    rows.push(...data.results);
+    if (!data.next) break;
   }
-  return data;
+  return rows;
 };
 
-export const getSkills = async (): Promise<PaginatedResponse<Skill>> => {
-  const res = await fetch(`${BASE}/skills/`);
-  if (!res.ok) throw new Error('Could not load skills');
-  const data = await res.json();
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data };
-  }
-  return data;
-};
+export const getProfile = (signal?: AbortSignal): Promise<Profile> =>
+  request<Profile>(`${BASE}/profile/`, { signal });
 
-export const getExperience = async (): Promise<PaginatedResponse<Experience>> => {
-  const res = await fetch(`${BASE}/experience/`);
-  if (!res.ok) throw new Error('Could not load experience');
-  const data = await res.json();
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data };
-  }
-  return data;
-};
+export const getProject = (id: number, signal?: AbortSignal): Promise<Project> =>
+  request<Project>(`${BASE}/projects/${id}/`, { signal });
+
+export const getProjects = (params: Record<string, string> = {}): Promise<PaginatedResponse<Project>> =>
+  getPage<Project>('projects', params);
+
+export const getSkills = (): Promise<PaginatedResponse<Skill>> => getPage<Skill>('skills');
+
+export const getExperience = (): Promise<PaginatedResponse<Experience>> =>
+  getPage<Experience>('experience');
+
+export const getAllProjects   = (signal?: AbortSignal): Promise<Project[]>    => getAll<Project>('projects', {}, signal);
+export const getAllSkills     = (signal?: AbortSignal): Promise<Skill[]>      => getAll<Skill>('skills', {}, signal);
+export const getAllExperience = (signal?: AbortSignal): Promise<Experience[]> => getAll<Experience>('experience', {}, signal);
 
 export const sendContact = async (payload: ContactPayload): Promise<void> => {
-  const res = await fetch(`${BASE}/contact/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error('Could not send message');
+  // POST: lib/http only retries it on a gateway 502/503/504 (request never reached the app).
+  await request<unknown>(`${BASE}/contact/`, { method: 'POST', body: payload });
 };
 
 // ── admin ───────────────────────────────────────────────────────────────────

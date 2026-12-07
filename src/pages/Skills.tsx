@@ -1,63 +1,63 @@
-import { useState, useEffect } from 'react';
-import { getSkills } from '../api';
-import { Skill, SkillCategory } from '../types';
+import { useMemo } from 'react';
+import { getAllSkills } from '../api';
+import { useAsync } from '../hooks/useAsync';
+import { Empty, ErrorNotice, Loading } from '../components/States';
+import { groupSkills } from '../lib/portfolio';
+import { Skill, SkillProficiency } from '../types';
 
-const CATEGORY_ORDER: SkillCategory[] = ['backend', 'frontend', 'database', 'tools'];
-const CATEGORY_LABELS: Record<SkillCategory, string> = {
-  backend:  'Backend',
-  frontend: 'Frontend',
-  database: 'Database',
-  tools:    'Tools & DevOps',
-};
+const LEVELS: SkillProficiency[] = ['beginner', 'intermediate', 'advanced'];
+
+function Meter({ level }: { level: SkillProficiency }) {
+  const filled = LEVELS.indexOf(level) + 1;
+  return (
+    <span className="bp-meter" aria-hidden="true">
+      {LEVELS.map((l, i) => <i key={l} className={i < filled ? 'is-on' : ''} />)}
+    </span>
+  );
+}
 
 export default function Skills() {
-  const [skills, setSkills] = useState<Skill[]>([]);
-
-  useEffect(() => {
-    getSkills().then(d => setSkills(d.results)).catch(console.error);
-  }, []);
-
-  const grouped = CATEGORY_ORDER.reduce<Record<string, Skill[]>>((acc, cat) => {
-    acc[cat] = skills.filter(s => s.category === cat);
-    return acc;
-  }, {});
+  const { data, error, loading, retry } = useAsync(signal => getAllSkills(signal));
+  const groups = useMemo(() => groupSkills(data ?? []), [data]);
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Skills & Tech Stack</h1>
-        <p>Technologies I work with — ordered by proficiency</p>
-      </div>
+    <div className="bp-page">
+      <div className="bp-section">
+        <header className="bp-page-head">
+          <span className="bp-eyebrow">Stack</span>
+          <h1>Skills &amp; tech stack</h1>
+          <p>Security and automation first, then the tools I build products with. Ordered by proficiency.</p>
+        </header>
 
-      <div className="skills-grid">
-        {CATEGORY_ORDER.map(cat => (
-          grouped[cat].length > 0 && (
-            <div className="skill-group" key={cat}>
-              <h3>{CATEGORY_LABELS[cat]}</h3>
-              {grouped[cat].map(s => (
-                <div key={s.id} className="skill-badge">
-                  <span>{s.name}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+        {loading && !data && <Loading label="Loading skills…" />}
+        {error && <ErrorNotice error={error} what="skills" onRetry={retry} />}
+        {data && groups.length === 0 && <Empty>No skills have been published yet.</Empty>}
+
+        <div className="bp-skill-groups">
+          {groups.map(g => (
+            <section
+              key={g.key}
+              className={`bp-skill-group${g.key === 'security' ? ' bp-skill-group--primary' : ''}`}
+              aria-labelledby={`skills-${g.key}`}
+            >
+              <h2 id={`skills-${g.key}`}>{g.label}</h2>
+              {g.key === 'security' && (
+                <p className="bp-skill-group__note">
+                  SOC monitoring, detection and the scripting that automates it.
+                </p>
+              )}
+              <ul>
+                {g.skills.map((s: Skill) => (
+                  <li key={s.id} className="bp-skill">
+                    <span>{s.name}</span>
+                    <span className="bp-skill__level">
                       {s.proficiency_display}
+                      <Meter level={s.proficiency} />
                     </span>
-                    <div className={`prof-dot prof-${s.proficiency}`} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )
-        ))}
-      </div>
-
-      <div style={{ marginTop: '3rem', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>
-        <div className="section-title">Proficiency legend</div>
-        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-          {(['beginner', 'intermediate', 'advanced'] as const).map(p => (
-            <div key={p} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-              <div className={`prof-dot prof-${p}`} />
-              <span style={{ textTransform: 'capitalize' }}>{p}</span>
-            </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       </div>

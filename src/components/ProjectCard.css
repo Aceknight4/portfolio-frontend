@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  cursor: pointer;
   transition: background 0.15s ease;
 }
 
@@ -24,7 +23,7 @@
   border-radius: 2px;
 }
 
-/* Per-category colors, matched to your real category values
+/* Per-category colors (dark-mode variants live in styles/pages.css), matched to your real category values
    (found in your old App.css: web_app / api / tool). Muted enough
    to stay in Blueprint's palette instead of the old bright versions. */
 .bp-cat-web_app { color: #1D4ED8; background: #E8EEFB; }
@@ -47,6 +46,7 @@
 }
 
 .bp-project-card__tags {
+  list-style: none;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -78,4 +78,4 @@
   font-size: 12px;
   font-family: var(--font-mono);
   color: var(--bp-muted);
-}
+}

@@ -1,57 +1,56 @@
+import { Link } from 'react-router-dom';
 import { Project } from '../types';
+import { formatMonthYear, isSecurityWork } from '../lib/portfolio';
 import './ProjectCard.css';
 
 interface Props {
   project: Project;
-  onClick?: () => void;
 }
 
-export default function ProjectCard({ project, onClick }: Props) {
-  const catClass = `bp-cat-${project.category}`;
+/**
+ * The title is a real link stretched over the whole card (see pages.css), so the
+ * card is reachable by keyboard and announced as a link. The external links sit
+ * above it and keep working on their own.
+ */
+export default function ProjectCard({ project }: Props) {
   const catLabel = project.category_display || project.category;
+  const security = isSecurityWork(project);
 
   return (
-    <div className="bp-project-card" onClick={onClick}>
-      <span className={`bp-project-card__category ${catClass}`}>{catLabel}</span>
-      <h3 className="bp-project-card__title">{project.title}</h3>
+    <article className="bp-project-card">
+      <div className="bp-project-card__meta">
+        <span className={`bp-project-card__category bp-cat-${project.category}`}>{catLabel}</span>
+        {security && <span className="bp-project-card__focus">Security</span>}
+      </div>
+      <h3 className="bp-project-card__title">
+        <Link to={`/projects/${project.id}`}>{project.title}</Link>
+      </h3>
       <p className="bp-project-card__desc">{project.description}</p>
 
-      <div className="bp-project-card__tags">
+      <ul className="bp-project-card__tags" aria-label="Tech stack">
         {project.tech_stack.slice(0, 5).map(t => (
-          <span key={t} className="bp-chip">{t}</span>
+          <li key={t} className="bp-chip">{t}</li>
         ))}
         {project.tech_stack.length > 5 && (
-          <span className="bp-chip">+{project.tech_stack.length - 5}</span>
+          <li className="bp-chip">+{project.tech_stack.length - 5}</li>
         )}
-      </div>
+      </ul>
 
       <div className="bp-project-card__footer">
         {project.live_url && (
-          <a
-            href={project.live_url}
-            target="_blank"
-            rel="noreferrer"
-            className="bp-project-card__link"
-            onClick={e => e.stopPropagation()}
-          >
-            ↗ Live demo
+          <a href={project.live_url} target="_blank" rel="noreferrer noopener"
+             className="bp-project-card__link">
+            ↗ Live demo<span className="bp-visually-hidden"> of {project.title} (opens in a new tab)</span>
           </a>
         )}
         {project.github_url && (
-          <a
-            href={project.github_url}
-            target="_blank"
-            rel="noreferrer"
-            className="bp-project-card__link"
-            onClick={e => e.stopPropagation()}
-          >
-            ⌥ GitHub
+          <a href={project.github_url} target="_blank" rel="noreferrer noopener"
+             className="bp-project-card__link">
+            ⌥ GitHub<span className="bp-visually-hidden"> for {project.title} (opens in a new tab)</span>
           </a>
         )}
-        <span className="bp-project-card__date">
-          {new Date(project.date_built).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
-        </span>
+        <span className="bp-project-card__date">{formatMonthYear(project.date_built)}</span>
       </div>
-    </div>
+    </article>
   );
 }
