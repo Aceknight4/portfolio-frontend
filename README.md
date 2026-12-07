@@ -20,6 +20,7 @@ Start the API first (see the API README) or point `REACT_APP_API_URL` at the hos
 | Variable | Meaning |
 |---|---|
 | `REACT_APP_API_URL` | API base **including `/api`**, no trailing slash. Baked in at build time. |
+| `REACT_APP_RESUME_URL` | Optional public link to your PDF résumé; adds a "Résumé (PDF)" button on the home page. |
 
 The committed production env file carries the public production URL (not a secret). To override on
 Netlify use *Site configuration > Environment variables*, then **trigger a new deploy** (CRA reads it

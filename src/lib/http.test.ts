@@ -51,7 +51,7 @@ describe('request', () => {
 
   it('does not retry client errors and exposes the DRF message', async () => {
     setFetch(() => reply(400, { message: ['Message must be at least 10 characters.'] }));
-    const err = await request('/x', { ...FAST, method: 'POST', body: {} }).catch(e => e);
+    const err: any = await request('/x', { ...FAST, method: 'POST', body: {} }).catch(e => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(400);
     expect(err.message).toBe('Message must be at least 10 characters.');

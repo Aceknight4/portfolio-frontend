@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { getAllProjects, getProfile } from '../api';
+import { getAllExperience, getAllProjects, getAllSkills, getProfile } from '../api';
 import { useAsync } from '../hooks/useAsync';
-import { pickFeatured } from '../lib/portfolio';
+import { computeStats, pickFeatured } from '../lib/portfolio';
 import ProjectCard from '../components/ProjectCard';
 import { ErrorNotice, Loading } from '../components/States';
 import './Home.css';
@@ -11,6 +11,13 @@ export default function Home() {
   // Profile and projects load independently; a failure in one never blanks the other.
   const { data: profile } = useAsync(signal => getProfile(signal));
   const projectsState = useAsync(signal => getAllProjects(signal));
+  const skillsState = useAsync(signal => getAllSkills(signal));
+  const experienceState = useAsync(signal => getAllExperience(signal));
+  const stats = useMemo(
+    () => computeStats(projectsState.data ?? [], skillsState.data ?? [], experienceState.data ?? []),
+    [projectsState.data, skillsState.data, experienceState.data],
+  );
+  const resumeUrl = process.env.REACT_APP_RESUME_URL;
   const featured = useMemo(() => pickFeatured(projectsState.data ?? []), [projectsState.data]);
 
   const whyItems = [
@@ -36,13 +43,6 @@ export default function Home() {
     },
   ];
 
-  const stats = [
-    { num: '6', label: 'Projects built' },
-    { num: '2+', label: 'Years experience' },
-    { num: '15+', label: 'Technologies' },
-    { num: '1', label: 'ISO/IEC 27001 cert' },
-  ];
-
   return (
     <div className="bp-page">
       {/* — HERO — */}
@@ -65,6 +65,11 @@ export default function Home() {
           <div className="bp-hero__actions">
             <Link to="/projects" className="bp-btn bp-btn--primary">View my work</Link>
             <Link to="/contact" className="bp-btn bp-btn--secondary">Hire me</Link>
+            {resumeUrl && (
+              <a href={resumeUrl} target="_blank" rel="noreferrer noopener" className="bp-btn bp-btn--secondary">
+                Résumé (PDF) ↗
+              </a>
+            )}
             {profile?.github_url && (
               <a href={profile.github_url} target="_blank" rel="noreferrer" className="bp-btn bp-btn--secondary">
                 GitHub ↗
@@ -117,7 +122,8 @@ export default function Home() {
       </section>
 
       {/* — STATS — */}
-      <section className="bp-stats-section">
+      {stats.length > 0 && (
+      <section className="bp-stats-section" aria-label="Highlights">
         <div className="bp-stats-grid">
           {stats.map(s => (
             <div key={s.label}>
@@ -127,6 +133,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      )}
     </div>
   );
 }

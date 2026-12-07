@@ -1,5 +1,5 @@
 import {
-  countByCategory, filterProjects, formatMonthYear, formatRange, groupSkills,
+  computeStats, countByCategory, filterProjects, formatMonthYear, formatRange, groupSkills,
   isCategoryFilter, isSecurityWork, pickFeatured, sortProjects,
 } from './portfolio';
 import type { Project, Skill } from '../types';
@@ -87,5 +87,23 @@ describe('dates', () => {
   it('formats ranges', () => {
     expect(formatRange('2024-01-01', '2025-02-01', false)).toBe('Jan 2024 — Feb 2025');
     expect(formatRange('2024-01-01', null, true)).toBe('Jan 2024 — Present');
+  });
+});
+
+describe('computeStats', () => {
+  const exp = (start: string) => ({ id: 1, role: 'r', company: 'c', start_date: start, end_date: null, description: '', is_current: true });
+  const now = new Date('2026-12-07T00:00:00Z');
+  it('derives numbers from the data', () => {
+    const stats = computeStats(all, [skill({}), skill({ id: 2 })], [exp('2023-06-01')], now);
+    expect(stats).toEqual([
+      { num: '4', label: 'Projects built' },
+      { num: '2', label: 'Security & automation projects' },
+      { num: '2', label: 'Technologies' },
+      { num: '3+', label: 'Years experience' },
+    ]);
+  });
+  it('omits stats it cannot support', () => {
+    expect(computeStats([], [], [], now)).toEqual([]);
+    expect(computeStats([blog], [], [exp('2026-06-01')], now)).toEqual([{ num: '1', label: 'Projects built' }]);
   });
 });

@@ -2,7 +2,7 @@
  * Pure presentation logic for the portfolio pages (no React, no network),
  * so filtering / ordering / grouping can be unit-tested in isolation.
  */
-import type { Project, ProjectCategory, Skill, SkillCategory } from '../types';
+import type { Experience, Project, ProjectCategory, Skill, SkillCategory } from '../types';
 
 // ── project filtering ─────────────────────────────────────────────────────────
 
@@ -142,4 +142,25 @@ export function formatRange(
   const from = formatMonthYear(start);
   const to = isCurrent ? 'Present' : formatMonthYear(end);
   return to ? `${from} — ${to}` : from;
+}
+
+// ── headline numbers ──────────────────────────────────────────────────────────
+
+export interface Stat { num: string; label: string; }
+
+/** Home-page numbers derived from the live data, so they can never go stale. */
+export function computeStats(
+  projects: Project[], skills: Skill[], experience: Experience[], now: Date = new Date(),
+): Stat[] {
+  const stats: Stat[] = [];
+  if (projects.length) stats.push({ num: String(projects.length), label: 'Projects built' });
+  const security = projects.filter(isSecurityWork).length;
+  if (security) stats.push({ num: String(security), label: 'Security & automation projects' });
+  if (skills.length) stats.push({ num: String(skills.length), label: 'Technologies' });
+  const starts = experience.map(e => Date.parse(e.start_date)).filter(t => !isNaN(t));
+  if (starts.length) {
+    const years = Math.floor((now.getTime() - Math.min(...starts)) / (365.25 * 24 * 3600 * 1000));
+    if (years >= 1) stats.push({ num: `${years}+`, label: 'Years experience' });
+  }
+  return stats;
 }
