@@ -148,7 +148,11 @@ export function formatRange(
 
 export interface Stat { num: string; label: string; }
 
-/** Home-page numbers derived from the live data, so they can never go stale. */
+/**
+ * Home-page numbers derived from the live data, so they can never go stale.
+ * Deliberately no "years of experience" tile: with internships and trainee roles it
+ * would overstate seniority, which costs credibility with recruiters.
+ */
 export function computeStats(
   projects: Project[], skills: Skill[], experience: Experience[], now: Date = new Date(),
 ): Stat[] {
@@ -157,10 +161,5 @@ export function computeStats(
   const security = projects.filter(isSecurityWork).length;
   if (security) stats.push({ num: String(security), label: 'Security & automation projects' });
   if (skills.length) stats.push({ num: String(skills.length), label: 'Technologies' });
-  const starts = experience.map(e => Date.parse(e.start_date)).filter(t => !isNaN(t));
-  if (starts.length) {
-    const years = Math.floor((now.getTime() - Math.min(...starts)) / (365.25 * 24 * 3600 * 1000));
-    if (years >= 1) stats.push({ num: `${years}+`, label: 'Years experience' });
-  }
   return stats;
 }

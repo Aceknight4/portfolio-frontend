@@ -99,11 +99,10 @@ describe('computeStats', () => {
       { num: '4', label: 'Projects built' },
       { num: '2', label: 'Security & automation projects' },
       { num: '2', label: 'Technologies' },
-      { num: '3+', label: 'Years experience' },
     ]);
   });
   it('omits stats it cannot support', () => {
     expect(computeStats([], [], [], now)).toEqual([]);
-    expect(computeStats([blog], [], [exp('2026-06-01')], now)).toEqual([{ num: '1', label: 'Projects built' }]);
+    expect(computeStats([blog], [], [exp('2020-06-01')], now)).toEqual([{ num: '1', label: 'Projects built' }]);
   });
 });
