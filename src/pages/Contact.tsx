@@ -55,8 +55,8 @@ export default function Contact() {
           <div className="bp-contact-info">
             <h2>Let's work together</h2>
             <p>
-              I'm available for remote contracts and relocation — security automation, SOC tooling,
-              web applications and APIs. I usually reply within 24 hours.
+              I'm looking for internships and entry-level roles in SOC analysis and security automation,
+              remote or on-site (Douala, Buea), and I'm open to relocation. I usually reply within 24 hours.
             </p>
 
             <dl className="bp-contact-list">
@@ -81,7 +81,7 @@ export default function Contact() {
             {profile?.available_for_work && (
               <div className="bp-availability">
                 <strong>Currently available</strong>
-                Open to remote contracts and relocation.
+                Open to internships, entry-level and remote roles, and relocation.
               </div>
             )}
           </div>

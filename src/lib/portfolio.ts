@@ -42,7 +42,7 @@ export function countByCategory(projects: Project[]): Record<CategoryFilter, num
  */
 const SECURITY_ACRONYMS = /\b(SOC|SIEM|IDS|IPS|WAF|IAM|EDR|XDR)\b/; // case-sensitive on purpose
 const SECURITY_TERMS =
-  /\b(security|cyber\w*|threat\w*|intrusion|malware|forensic\w*|vulnerabilit\w*|incident response|honeypot\w*|penetration|pentest\w*|suricata|wireshark|cloudtrail|guardduty|automation|automate\w*|bash)\b/i;
+  /\b(security|cyber\w*|threat\w*|intrusion|malware|forensic\w*|vulnerabilit\w*|incident response|honeypot\w*|penetration|pentest\w*|suricata|wireshark|cloudtrail|guardduty|automation|automate\w*|bash|mitre|wazuh|cowrie|siem)\b/i;
 
 interface Classifiable {
   title?: string;

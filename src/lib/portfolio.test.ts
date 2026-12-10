@@ -75,6 +75,14 @@ describe('skill grouping', () => {
   });
 });
 
+describe('security classification of newer work', () => {
+  it('recognises SIEM / honeypot / MITRE work', () => {
+    expect(isSecurityWork(project({ title: 'Honeypot Lab & SIEM Detection Pipeline', tech_stack: ['Cowrie', 'Wazuh'] }))).toBe(true);
+    expect(isSecurityWork(project({ title: 'Mapping', tech_stack: ['MITRE ATT&CK'] }))).toBe(true);
+    expect(isSecurityWork(project({ title: 'Blog', description: 'posts and comments', tech_stack: ['Django'] }))).toBe(false);
+  });
+});
+
 describe('dates', () => {
   it('formats calendar dates in UTC (no previous-month shift)', () => {
     expect(formatMonthYear('2026-06-01')).toBe('Jun 2026');

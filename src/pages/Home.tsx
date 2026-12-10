@@ -51,16 +51,16 @@ export default function Home() {
           {profile?.available_for_work && (
             <div className="bp-hero__badge">
               <span className="bp-hero__dot" />
-              Available for remote contracts
+              Available for internships and entry-level roles
             </div>
           )}
           <h1 className="bp-hero__title">
-            {profile?.name?.split(' ').slice(0, 2).join(' ') || 'Seppo Anel'}
+            {profile?.name || 'Seppo Anel Graph Mbake'}
             <br />
-            <span className="bp-hero__role">SOC Analyst &amp; Security Automation Engineer</span>
+            <span className="bp-hero__role">Junior SOC Analyst &amp; Security Automation</span>
           </h1>
           <p className="bp-hero__sub">{profile?.headline}</p>
-          <p className="bp-hero__location">{profile?.location || 'Buea, Cameroon'} · Open to remote &amp; relocation</p>
+          <p className="bp-hero__location">{profile?.location || 'Buea, Cameroon'} · Open to internships, entry-level &amp; remote roles · Relocation welcome</p>
           {profile?.bio && <p className="bp-hero__bio">{profile.bio}</p>}
           <div className="bp-hero__actions">
             <Link to="/projects" className="bp-btn bp-btn--primary">View my work</Link>
