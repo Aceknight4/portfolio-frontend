@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import TiltPortrait from '../components/TiltPortrait';
+import BasketballCourt from '../components/BasketballCourt';
 import ThemeToggle from '../components/Themetoggle';
 import {
   EMAIL,
@@ -97,6 +98,8 @@ export default function Links() {
         </header>
 
         <div className="bp-links__list">
+          <BasketballCourt />
+
           {GROUPS.map((g) => {
             const items = linksIn(g, LINKS);
             if (items.length === 0) return null;

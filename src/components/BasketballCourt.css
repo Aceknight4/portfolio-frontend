@@ -1,0 +1,50 @@
+/* Basketball scene card. The ball is the one warm colour on the page; everything else is theme tokens. */
+
+.bp-court {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bp-court__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.bp-court__label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bp-muted);
+}
+
+.bp-court__score {
+  margin-left: auto;
+  color: var(--bp-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-court__shoot {
+  font: inherit;
+  cursor: pointer;
+  padding: 4px 10px;
+  color: var(--bp-ink);
+  background: transparent;
+  border: 1px solid var(--bp-line);
+  border-radius: 2px;
+}
+.bp-court__shoot:hover { border-color: var(--bp-accent); }
+.bp-court__shoot:focus-visible { outline: 2px solid var(--bp-accent); outline-offset: 2px; }
+
+.bp-court__canvas {
+  display: block;
+  width: 100%;
+  height: 176px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

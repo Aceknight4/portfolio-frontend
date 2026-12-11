@@ -62,3 +62,5 @@ fallback so deep links (`/projects/3`) survive a refresh.
 ## Link-in-bio page
 
 `/links` is a standalone page to put in TikTok, Instagram, X or LinkedIn bios. It has no API call, so it opens even when the back end is asleep. The rows live in `src/lib/links.ts`: add an object to the list to add a row, remove one to hide it. Social accounts are not listed yet; add them there once you have decided which ones to show.
+
+`src/components/BasketballCourt.tsx` is the small basketball scene on `/links` (a figure dribbles and shoots; tap it to take a shot). It runs on a canvas, pauses when off screen, and shows a still frame for visitors with reduced motion turned on. It can be reused on other pages.
