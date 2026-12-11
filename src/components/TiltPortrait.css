@@ -1,0 +1,198 @@
+/*
+  Tilting portrait badge.
+  Layers, back to front: dashed blueprint plate, the card (photo + ID strip),
+  corner brackets, then the two floating chips. Depth comes from translateZ
+  inside a perspective container; the pointer sets --rx / --ry / --gx / --gy.
+*/
+
+.bp-portrait {
+  --rx: 0;
+  --ry: 0;
+  --gx: 50%;
+  --gy: 30%;
+  --glare: 0;
+  --card-w: 300px;
+
+  width: var(--card-w);
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+  margin: 0 auto;
+  /* Room for the chips and plate that poke outside the card. */
+  padding: 26px 30px 34px 18px;
+  box-sizing: content-box;
+}
+
+.bp-portrait__float {
+  transform-style: preserve-3d;
+  animation: bp-portrait-float 7s ease-in-out infinite;
+}
+
+.bp-portrait__card {
+  position: relative;
+  margin: 0;
+  padding: 10px 10px 0;
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  border-radius: 3px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease;
+  /* The shadow slides opposite to the tilt so the card looks lifted off the page. */
+  box-shadow:
+    calc(var(--ry) * -1.6px) calc(22px + var(--rx) * 1.6px) 38px -14px rgba(11, 93, 107, 0.38),
+    0 2px 6px rgba(20, 24, 31, 0.08);
+  will-change: transform;
+}
+
+/* While the pointer is on the card, follow it closely; the slow ease is for the return. */
+.bp-portrait:hover .bp-portrait__card {
+  transition-duration: 0.12s, 0.2s;
+}
+
+.bp-portrait__plate {
+  position: absolute;
+  inset: 16px -16px -16px 16px;
+  border: 1px dashed var(--bp-accent);
+  background: var(--bp-accent-tint);
+  border-radius: 3px;
+  transform: translateZ(-34px);
+  pointer-events: none;
+}
+
+.bp-portrait__face {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #eceeea;
+  border-radius: 1px;
+  transform: translateZ(1px);
+}
+
+.bp-portrait__face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The studio backdrop is near-white; a hair of contrast keeps it crisp on the card. */
+  filter: contrast(1.03);
+}
+
+.bp-portrait__glare {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(115deg, rgba(11, 93, 107, 0.1), rgba(11, 93, 107, 0) 45%);
+  mix-blend-mode: soft-light;
+  opacity: var(--glare);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.bp-portrait__id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 4px 13px;
+  font-family: var(--font-mono);
+  transform: translateZ(10px);
+}
+
+.bp-portrait__name {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--bp-ink);
+}
+
+.bp-portrait__meta {
+  font-size: 11px;
+  color: var(--bp-muted);
+}
+
+/* Blueprint corner brackets, lifted slightly off the card. */
+.bp-portrait__corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--bp-accent);
+  transform: translateZ(26px);
+  pointer-events: none;
+}
+.bp-portrait__corner--tl { top: -7px;    left: -7px;  border-top-width: 2px;    border-left-width: 2px; }
+.bp-portrait__corner--tr { top: -7px;    right: -7px; border-top-width: 2px;    border-right-width: 2px; }
+.bp-portrait__corner--bl { bottom: -7px; left: -7px;  border-bottom-width: 2px; border-left-width: 2px; }
+.bp-portrait__corner--br { bottom: -7px; right: -7px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Floating labels: the two sides of the site. */
+.bp-portrait__chip,
+.bp-portrait__status {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--bp-ink);
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-line);
+  border-radius: 20px;
+  box-shadow: 0 8px 18px -8px rgba(20, 24, 31, 0.3);
+  pointer-events: none;
+}
+
+.bp-portrait__chip i,
+.bp-portrait__status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bp-accent);
+}
+
+.bp-portrait__chip--top    { top: 26px;    left: -30px;  transform: translateZ(72px); }
+.bp-portrait__chip--bottom { bottom: 64px; right: -34px; transform: translateZ(58px); }
+.bp-portrait__chip--bottom i { background: var(--bp-success, #0B6B4F); }
+
+.bp-portrait__status {
+  top: -13px;
+  right: 22px;
+  transform: translateZ(48px);
+  color: var(--bp-accent);
+  background: var(--bp-accent-tint);
+  border-color: transparent;
+}
+
+@keyframes bp-portrait-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+
+/* Smaller screens: a calmer, smaller card. Chips tuck inside so nothing scrolls sideways. */
+@media (max-width: 899px) {
+  .bp-portrait { --card-w: 232px; padding: 22px 24px 30px 16px; }
+  .bp-portrait__chip--top    { left: -16px; }
+  /* Sit on the photo's lower corner, clear of the caption, which wraps to more lines here. */
+  .bp-portrait__chip--bottom { top: 184px; bottom: auto; right: -22px; }
+}
+
+/* No motion: still photo, flat, no float, no tilt. */
+@media (prefers-reduced-motion: reduce) {
+  .bp-portrait__float { animation: none; }
+  .bp-portrait__card {
+    transform: none;
+    transition: none;
+  }
+  .bp-portrait__glare { display: none; }
+}
+
+/* Dark theme: keep the bright studio photo from glaring against the page. */
+[data-theme='dark'] .bp-portrait__card {
+  box-shadow:
+    calc(var(--ry) * -1.6px) calc(22px + var(--rx) * 1.6px) 38px -14px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(143, 212, 200, 0.08);
+}
+[data-theme='dark'] .bp-portrait__face img { filter: contrast(1.03) brightness(0.94); }
+[data-theme='dark'] .bp-portrait__plate { background: rgba(143, 212, 200, 0.07); }

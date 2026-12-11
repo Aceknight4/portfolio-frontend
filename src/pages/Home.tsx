@@ -5,6 +5,7 @@ import { useAsync } from '../hooks/useAsync';
 import { RESUME_URL } from '../lib/config';
 import { computeStats, pickFeatured } from '../lib/portfolio';
 import ProjectCard from '../components/ProjectCard';
+import TiltPortrait from '../components/TiltPortrait';
 import { ErrorNotice, Loading } from '../components/States';
 import './Home.css';
 import './Sides.css';
@@ -52,8 +53,9 @@ export default function Home() {
   return (
     <div className="bp-page">
       {/* — HERO — */}
-      <section className="bp-hero">
+      <section className="bp-hero bp-hero--portrait">
         <div className="bp-hero__inner">
+          <div className="bp-hero__text">
           {profile?.available_for_work && (
             <div className="bp-hero__badge">
               <span className="bp-hero__dot" />
@@ -83,6 +85,13 @@ export default function Home() {
               </a>
             )}
           </div>
+          </div>
+          <TiltPortrait
+            name={profile?.name || 'Seppo Anel Graph Mbake'}
+            role="Junior SOC Analyst"
+            location={profile?.location || 'Buea, Cameroon'}
+            available={Boolean(profile?.available_for_work)}
+          />
         </div>
         <svg className="bp-hero__blueprint" viewBox="0 0 400 400" aria-hidden="true">
           <g stroke="#0B5D6B" strokeWidth={1} fill="none">

@@ -10,6 +10,21 @@
   max-width: 1080px;
   margin: 0 auto;
   position: relative;
+  z-index: 1;
+}
+
+/* Text on the left, tilting portrait on the right; stacked (portrait first) on small screens. */
+.bp-hero--portrait .bp-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+.bp-hero--portrait .bp-hero__title {
+  font-size: clamp(44px, 6vw, 76px);
+}
+.bp-hero--portrait .bp-portrait {
+  justify-self: center;
 }
 
 .bp-hero__badge {
@@ -206,6 +221,12 @@
   font-size: 13px;
   color: rgba(255,255,255,0.6);
   margin-top: 4px;
+}
+
+@media (max-width: 899px) {
+  .bp-hero--portrait { padding-top: 56px; }
+  .bp-hero--portrait .bp-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .bp-hero--portrait .bp-portrait { order: -1; }
 }
 
 @media (max-width: 800px) {
