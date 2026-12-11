@@ -4,6 +4,8 @@ import ProtectedRoute      from './components/ProtectedRoute';
 import Navbar              from './components/Navbar';
 import Home                from './pages/Home';
 import Projects            from './pages/Projects';
+import Security            from './pages/Security';
+import Build               from './pages/Build';
 import ProjectDetail       from './pages/ProjectDetail';
 import Skills              from './pages/Skills';
 import ExperiencePage      from './pages/Experience';
@@ -39,6 +41,8 @@ export default function App() {
         <Routes>
           {/* public */}
           <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
+          <Route path="/security" element={<PublicLayout><Security /></PublicLayout>} />
+          <Route path="/build" element={<PublicLayout><Build /></PublicLayout>} />
           <Route path="/projects" element={<PublicLayout><Projects /></PublicLayout>} />
           <Route path="/projects/:id" element={<PublicLayout><ProjectDetail /></PublicLayout>} />
           <Route path="/skills" element={<PublicLayout><Skills /></PublicLayout>} />

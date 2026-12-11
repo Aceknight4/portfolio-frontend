@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getProject } from '../api';
 import { useAsync } from '../hooks/useAsync';
 import { ErrorNotice, Loading } from '../components/States';
-import { formatMonthYear, isSecurityWork } from '../lib/portfolio';
+import { formatMonthYear, projectTracks, TRACK_LABELS } from '../lib/portfolio';
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -23,7 +23,9 @@ export default function ProjectDetail() {
               <span className={`bp-project-card__category bp-cat-${project.category}`}>
                 {project.category_display || project.category}
               </span>
-              {isSecurityWork(project) && <span className="bp-project-card__focus">Security</span>}
+              {projectTracks(project).map(t => (
+                <span key={t} className={`bp-project-card__focus bp-track-${t}`}>{TRACK_LABELS[t]}</span>
+              ))}
             </p>
             <h1>{project.title}</h1>
             <p className="bp-detail__meta">Built {formatMonthYear(project.date_built, 'long')}</p>

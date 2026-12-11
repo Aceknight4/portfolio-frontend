@@ -2,7 +2,7 @@
  * Pure presentation logic for the portfolio pages (no React, no network),
  * so filtering / ordering / grouping can be unit-tested in isolation.
  */
-import type { Experience, Project, ProjectCategory, Skill, SkillCategory } from '../types';
+import type { Experience, Project, ProjectCategory, Skill, SkillCategory, Track } from '../types';
 
 // ── project filtering ─────────────────────────────────────────────────────────
 
@@ -70,6 +70,72 @@ export function sortProjects(projects: Project[]): Project[] {
 
 export function pickFeatured(projects: Project[], limit = 4): Project[] {
   return sortProjects(projects.filter(p => p.featured)).slice(0, limit);
+}
+
+// ── the two sides of the site ─────────────────────────────────────────────────
+
+/*
+ * "security" is the hiring side (junior SOC analyst). "build" is the client side:
+ * full-stack and task-automation work. A project can appear on both sides.
+ */
+export type Side = 'security' | 'build';
+
+export const SIDES: Side[] = ['security', 'build'];
+
+export const SIDE_LABELS: Record<Side, string> = {
+  security: 'Security',
+  build: 'Build & Automate',
+};
+
+export const TRACK_LABELS: Record<Track, string> = {
+  security: 'Security',
+  fullstack: 'Full-stack',
+  automation: 'Automation',
+};
+
+const TRACKS: Track[] = ['security', 'fullstack', 'automation'];
+
+export function isSide(value: string | null | undefined): value is Side {
+  return value === 'security' || value === 'build';
+}
+
+/**
+ * The tracks a project belongs to. Uses the tags set in the dashboard; a project
+ * with no tags yet is guessed from its text so nothing disappears before it is tagged.
+ */
+export function projectTracks(project: Project): Track[] {
+  const tagged = (project.tracks ?? []).filter((t): t is Track => TRACKS.includes(t as Track));
+  if (tagged.length) return tagged;
+  return isSecurityWork(project) ? ['security'] : ['fullstack'];
+}
+
+export function inSide(project: Project, side: Side): boolean {
+  const tracks = projectTracks(project);
+  return side === 'security'
+    ? tracks.includes('security')
+    : tracks.includes('fullstack') || tracks.includes('automation');
+}
+
+export function filterBySide(projects: Project[], side: Side | 'all'): Project[] {
+  return side === 'all' ? projects : projects.filter(p => inSide(p, side));
+}
+
+export function countBySide(projects: Project[]): Record<Side | 'all', number> {
+  return {
+    all: projects.length,
+    security: filterBySide(projects, 'security').length,
+    build: filterBySide(projects, 'build').length,
+  };
+}
+
+/** The projects to show on a side's own page: its featured work first, then your manual order, then newest. */
+export function pickForSide(projects: Project[], side: Side, limit = 4): Project[] {
+  return filterBySide(projects, side)
+    .sort((a, b) =>
+      Number(b.featured) - Number(a.featured) ||
+      a.order - b.order ||
+      b.date_built.localeCompare(a.date_built))
+    .slice(0, limit);
 }
 
 // ── skills ────────────────────────────────────────────────────────────────────

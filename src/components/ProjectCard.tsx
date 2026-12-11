@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Project } from '../types';
-import { formatMonthYear, isSecurityWork } from '../lib/portfolio';
+import { formatMonthYear, projectTracks, TRACK_LABELS } from '../lib/portfolio';
 import './ProjectCard.css';
 
 interface Props {
@@ -14,13 +14,15 @@ interface Props {
  */
 export default function ProjectCard({ project }: Props) {
   const catLabel = project.category_display || project.category;
-  const security = isSecurityWork(project);
+  const tracks = projectTracks(project);
 
   return (
     <article className="bp-project-card">
       <div className="bp-project-card__meta">
         <span className={`bp-project-card__category bp-cat-${project.category}`}>{catLabel}</span>
-        {security && <span className="bp-project-card__focus">Security</span>}
+        {tracks.map(t => (
+          <span key={t} className={`bp-project-card__focus bp-track-${t}`}>{TRACK_LABELS[t]}</span>
+        ))}
       </div>
       <h3 className="bp-project-card__title">
         <Link to={`/projects/${project.id}`}>{project.title}</Link>

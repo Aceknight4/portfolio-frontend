@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllExperience, getAllProjects, getAllSkills, getProfile } from '../api';
 import { useAsync } from '../hooks/useAsync';
+import { RESUME_URL } from '../lib/config';
 import { computeStats, pickFeatured } from '../lib/portfolio';
 import ProjectCard from '../components/ProjectCard';
 import { ErrorNotice, Loading } from '../components/States';
 import './Home.css';
+import './Sides.css';
 
 export default function Home() {
   // Profile and projects load independently; a failure in one never blanks the other.
@@ -17,7 +19,7 @@ export default function Home() {
     () => computeStats(projectsState.data ?? [], skillsState.data ?? [], experienceState.data ?? []),
     [projectsState.data, skillsState.data, experienceState.data],
   );
-  const resumeUrl = process.env.REACT_APP_RESUME_URL;
+  const resumeUrl = RESUME_URL.security;
   const featured = useMemo(() => pickFeatured(projectsState.data ?? []), [projectsState.data]);
 
   const whyItems = [
@@ -34,8 +36,12 @@ export default function Home() {
       desc: 'From Django REST API to React TypeScript frontend — I deliver complete, working products, not just pieces.',
     },
     {
-      title: 'Remote-ready',
-      desc: 'Experienced working with distributed teams. Clear communication, regular updates, and professional documentation.',
+      title: 'Task automation',
+      desc: 'Repeated reports, spreadsheets and reminders turned into scheduled scripts that tell you when something fails.',
+    },
+    {
+      title: 'Plain communication',
+      desc: 'Written updates, documented work and a readable git history, so you always know where things stand.',
     },
     {
       title: 'Results focused',
@@ -63,8 +69,9 @@ export default function Home() {
           <p className="bp-hero__location">{profile?.location || 'Buea, Cameroon'} · Open to internships, entry-level &amp; remote roles · Relocation welcome</p>
           {profile?.bio && <p className="bp-hero__bio">{profile.bio}</p>}
           <div className="bp-hero__actions">
-            <Link to="/projects" className="bp-btn bp-btn--primary">View my work</Link>
-            <Link to="/contact" className="bp-btn bp-btn--secondary">Hire me</Link>
+            <Link to="/security" className="bp-btn bp-btn--primary">Security work</Link>
+            <Link to="/build" className="bp-btn bp-btn--secondary">Build &amp; Automate</Link>
+            <Link to="/contact" className="bp-btn bp-btn--secondary">Contact</Link>
             {resumeUrl && (
               <a href={resumeUrl} target="_blank" rel="noreferrer noopener" className="bp-btn bp-btn--secondary">
                 Résumé (PDF) ↗
@@ -89,6 +96,32 @@ export default function Home() {
             <rect x="240" y="60" width="140" height="260" strokeDasharray="2 4" />
           </g>
         </svg>
+      </section>
+
+      {/* — TWO WAYS TO WORK TOGETHER — */}
+      <section className="bp-doors" aria-labelledby="doors-heading">
+        <div className="bp-doors__head">
+          <h2 id="doors-heading">What brings you here?</h2>
+          <p>The same person, two kinds of work. Pick the one that fits.</p>
+        </div>
+        <div className="bp-doors__grid">
+          <Link to="/security" className="bp-door">
+            <span className="bp-door__for">Hiring</span>
+            <h3>Security</h3>
+            <p>
+              Junior SOC analyst: alert triage, detections, a honeypot lab and the Python tools around them.
+            </p>
+            <span className="bp-door__go">See security work →</span>
+          </Link>
+          <Link to="/build" className="bp-door">
+            <span className="bp-door__for">Clients</span>
+            <h3>Build &amp; Automate</h3>
+            <p>
+              Back ends, dashboards and task automation for small businesses and individuals, built to be safe.
+            </p>
+            <span className="bp-door__go">See what I build →</span>
+          </Link>
+        </div>
       </section>
 
       {/* — FEATURED PROJECTS — */}

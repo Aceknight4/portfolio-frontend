@@ -20,7 +20,9 @@ Start the API first (see the API README) or point `REACT_APP_API_URL` at the hos
 | Variable | Meaning |
 |---|---|
 | `REACT_APP_API_URL` | API base **including `/api`**, no trailing slash. Baked in at build time. |
-| `REACT_APP_RESUME_URL` | Optional public link to your PDF résumé; adds a "Résumé (PDF)" button on the home page. |
+| `REACT_APP_RESUME_URL_SECURITY` | Optional link to the SOC résumé PDF; shown on the Home and Security pages. Falls back to `REACT_APP_RESUME_URL`. |
+| `REACT_APP_RESUME_URL_BUILD` | Optional link to the full-stack developer CV PDF; shown on the Build & Automate page. |
+| `REACT_APP_RESUME_URL` | Older single résumé link, used for the Security side when the security one is not set. |
 
 The committed production env file carries the public production URL (not a secret). To override on
 Netlify use *Site configuration > Environment variables*, then **trigger a new deploy** (CRA reads it
@@ -48,3 +50,11 @@ fallback so deep links (`/projects/3`) survive a refresh.
 
 "Security first" is a keyword classification in `src/lib/portfolio.ts` (`SECURITY_ACRONYMS`,
 `SECURITY_TERMS`), so no API schema change is needed. Edit those two regexes to adjust it.
+
+## The two sides of the site
+
+- `/security` is for hiring managers (junior SOC analyst). `/build` is for clients (back ends and task automation). The home page links to both.
+- Each project carries `tracks`: any of `security`, `fullstack`, `automation`. Set them in the dashboard under Projects. A project can have several and then appears on both sides. Untagged projects are placed by their text, so nothing disappears.
+- What the Build page offers lives in `src/lib/services.ts`. The Security page lists are at the top of `src/pages/Security.tsx`.
+- `/projects?track=security` and `/projects?track=build` open the full list for one side.
+- After deploying the API with `tracks`, run `seed_portfolio --force` once (or tag projects in the dashboard) so existing projects get their tags.

@@ -27,6 +27,8 @@ export default function Navbar() {
       </NavLink>
 
       <div id="primary-links" className={`bp-navbar__links ${menuOpen ? 'bp-navbar__links--open' : ''}`}>
+        <NavLink to="/security"   className={navClass} onClick={closeMenu}>Security</NavLink>
+        <NavLink to="/build"      className={navClass} onClick={closeMenu}>Build &amp; Automate</NavLink>
         <NavLink to="/projects"   className={navClass} onClick={closeMenu}>Projects</NavLink>
         <NavLink to="/skills"     className={navClass} onClick={closeMenu}>Skills</NavLink>
         <NavLink to="/experience" className={navClass} onClick={closeMenu}>Experience</NavLink>

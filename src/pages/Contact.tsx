@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getProfile, sendContact } from '../api';
 import { ApiError } from '../lib/http';
 import { useAsync } from '../hooks/useAsync';
@@ -7,9 +8,26 @@ const MIN_MESSAGE = 10; // mirrors the API's validation
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
+// ?topic=role (from the Security page) or ?topic=project (from Build & Automate)
+const TOPICS = {
+  role: {
+    intro: 'Hiring for a junior SOC analyst or security role? Tell me about the team and the role.',
+    label: 'About the role',
+    placeholder: 'Company, role, location or remote, and the next step you have in mind.',
+  },
+  project: {
+    intro: 'Have something to build or automate? Describe the task and I will tell you what it would take.',
+    label: 'Describe the task or project',
+    placeholder: 'What do you do by hand today, how often, and what would "done" look like?',
+  },
+} as const;
+
 export default function Contact() {
   // Contact details are a nicety: if the profile can't load the form still works.
   const { data: profile } = useAsync(signal => getProfile(signal));
+  const [params] = useSearchParams();
+  const requestedTopic = params.get('topic');
+  const topic = requestedTopic === 'role' || requestedTopic === 'project' ? TOPICS[requestedTopic] : null;
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<Status>('idle');
   const [errorText, setErrorText] = useState('');
@@ -48,7 +66,7 @@ export default function Contact() {
         <header className="bp-page-head">
           <span className="bp-eyebrow">Contact</span>
           <h1>Get in touch</h1>
-          <p>Have a project or a role in mind? Let's talk.</p>
+          <p>{topic ? topic.intro : "Have a project or a role in mind? Let's talk."}</p>
         </header>
 
         <div className="bp-contact-grid">
@@ -56,7 +74,8 @@ export default function Contact() {
             <h2>Let's work together</h2>
             <p>
               I'm looking for internships and entry-level roles in SOC analysis and security automation,
-              remote or on-site (Douala, Buea), and I'm open to relocation. I usually reply within 24 hours.
+              remote or on-site (Douala, Buea), and I'm open to relocation. I also take on back-end and
+              task-automation projects for businesses and individuals. I usually reply within 24 hours.
             </p>
 
             <dl className="bp-contact-list">
@@ -98,11 +117,12 @@ export default function Contact() {
                      value={form.email} onChange={change} />
             </div>
             <div className="bp-field">
-              <label htmlFor="c-message">Tell me about your project</label>
+              <label htmlFor="c-message">{topic ? topic.label : 'Tell me about your project'}</label>
               <textarea id="c-message" name="message" rows={6} required
                         value={form.message} onChange={change}
                         onBlur={() => form.message && setTouched(true)}
                         aria-invalid={showMessageError}
+                        placeholder={topic?.placeholder}
                         aria-describedby="c-message-help" />
               <p id="c-message-help" className={showMessageError ? 'bp-field__error' : 'bp-field__hint'}>
                 {showMessageError

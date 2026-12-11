@@ -1,6 +1,7 @@
 import {
   computeStats, countByCategory, filterProjects, formatMonthYear, formatRange, groupSkills,
-  isCategoryFilter, isSecurityWork, pickFeatured, sortProjects,
+  countBySide, filterBySide, inSide, isCategoryFilter, isSecurityWork, isSide, pickFeatured,
+  pickForSide, projectTracks, sortProjects,
 } from './portfolio';
 import type { Project, Skill } from '../types';
 
@@ -112,5 +113,48 @@ describe('computeStats', () => {
   it('omits stats it cannot support', () => {
     expect(computeStats([], [], [], now)).toEqual([]);
     expect(computeStats([blog], [], [exp('2020-06-01')], now)).toEqual([{ num: '1', label: 'Projects built' }]);
+  });
+});
+
+
+describe('the two sides of the site', () => {
+  const bridge  = project({ id: 10, title: 'Alert triage tool', tracks: ['security', 'automation'], order: 3 });
+  const cms     = project({ id: 11, title: 'Portfolio CMS', tracks: ['fullstack'], order: 7, featured: true });
+  const botOnly = project({ id: 12, title: 'Report bot', tracks: ['automation'], order: 2, date_built: '2026-02-01' });
+  const mixed = [bridge, cms, botOnly];
+
+  it('uses the tags set in the dashboard', () => {
+    expect(projectTracks(bridge)).toEqual(['security', 'automation']);
+    expect(projectTracks(cms)).toEqual(['fullstack']);
+  });
+  it('guesses for projects that are not tagged yet, so none disappear', () => {
+    expect(projectTracks(project({ title: 'Suricata lab', description: 'intrusion detection' }))).toEqual(['security']);
+    expect(projectTracks(project({ title: 'Inventory API' }))).toEqual(['fullstack']);
+  });
+  it('ignores unknown tags', () => {
+    const odd = project({ title: 'Inventory API', tracks: ['marketing' as never] });
+    expect(projectTracks(odd)).toEqual(['fullstack']);
+  });
+  it('a bridge project belongs to both sides', () => {
+    expect(inSide(bridge, 'security')).toBe(true);
+    expect(inSide(bridge, 'build')).toBe(true);
+    expect(inSide(cms, 'security')).toBe(false);
+    expect(inSide(botOnly, 'build')).toBe(true);
+  });
+  it('filters and counts by side', () => {
+    expect(filterBySide(mixed, 'security').map(p => p.id)).toEqual([10]);
+    expect(filterBySide(mixed, 'build').map(p => p.id)).toEqual([10, 11, 12]);
+    expect(filterBySide(mixed, 'all')).toHaveLength(3);
+    expect(countBySide(mixed)).toEqual({ all: 3, security: 1, build: 3 });
+  });
+  it('picks a side\'s featured work first, then manual order', () => {
+    expect(pickForSide(mixed, 'build').map(p => p.id)).toEqual([11, 12, 10]);
+    expect(pickForSide(mixed, 'build', 2)).toHaveLength(2);
+  });
+  it('validates the ?track= param', () => {
+    expect(isSide('security')).toBe(true);
+    expect(isSide('build')).toBe(true);
+    expect(isSide('fullstack')).toBe(false);
+    expect(isSide(null)).toBe(false);
   });
 });

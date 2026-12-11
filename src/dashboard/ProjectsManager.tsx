@@ -1,17 +1,25 @@
 import { useState, useEffect, FormEvent } from 'react';
 import DashLayout from './DashLayout';
 import { adminGetProjects, adminCreateProject, adminUpdateProject, adminDeleteProject } from '../api';
-import { Project, ProjectCategory } from '../types';
+import { Project, ProjectCategory, Track } from '../types';
+
+const TRACK_OPTIONS: { value: Track; label: string }[] = [
+  { value: 'security',   label: 'Security' },
+  { value: 'fullstack',  label: 'Full-stack' },
+  { value: 'automation', label: 'Automation' },
+];
 
 interface FormState {
   title: string; description: string; category: string;
   tech_stack: string; live_url: string; github_url: string;
   date_built: string; featured: boolean; is_published: boolean; order: string;
+  tracks: Track[];
 }
 
 const empty: FormState = {
   title: '', description: '', category: 'web_app', tech_stack: '',
   live_url: '', github_url: '', date_built: '', featured: false, is_published: true, order: '0',
+  tracks: [],
 };
 
 function toPayload(f: FormState) {
@@ -29,6 +37,7 @@ function toForm(p: Project): FormState {
     tech_stack: p.tech_stack.join(', '), live_url: p.live_url, github_url: p.github_url,
     date_built: p.date_built, featured: p.featured, is_published: !!p.is_published,
     order: String(p.order),
+    tracks: p.tracks ?? [],
   };
 }
 
@@ -54,6 +63,12 @@ export default function ProjectsManager() {
       [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
     }));
   };
+
+  const toggleTrack = (track: Track) =>
+    setForm(f => ({
+      ...f,
+      tracks: f.tracks.includes(track) ? f.tracks.filter(t => t !== track) : [...f.tracks, track],
+    }));
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -143,6 +158,16 @@ export default function ProjectsManager() {
                   <input name="date_built" value={form.date_built} onChange={change} type="date" required /></div>
                 <div className="form-group"><label>Order</label>
                   <input name="order" value={form.order} onChange={change} type="number" /></div>
+              </div>
+              <div className="form-group"><label>Shown on (pick every side it belongs to)</label>
+                <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+                  {TRACK_OPTIONS.map(o => (
+                    <label key={o.value} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, cursor: 'pointer' }}>
+                      <input type="checkbox" checked={form.tracks.includes(o.value)}
+                             onChange={() => toggleTrack(o.value)} /> {o.label}
+                    </label>
+                  ))}
+                </div>
               </div>
               <div style={{ display: 'flex', gap: 20, marginBottom: '1rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, cursor: 'pointer' }}>

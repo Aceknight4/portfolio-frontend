@@ -12,6 +12,9 @@ export interface Profile {
 
 export type ProjectCategory = 'web_app' | 'api' | 'tool';
 
+/** Which side of the portfolio a project belongs to; a bridge project has several. */
+export type Track = 'security' | 'fullstack' | 'automation';
+
 export interface Project {
   id:               number;
   title:            string;
@@ -19,6 +22,7 @@ export interface Project {
   category:         ProjectCategory;
   category_display: string;
   tech_stack:       string[];
+  tracks?:          Track[];
   live_url:         string;
   github_url:       string;
   date_built:       string;
