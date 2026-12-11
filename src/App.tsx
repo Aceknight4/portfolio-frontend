@@ -10,6 +10,7 @@ import ProjectDetail       from './pages/ProjectDetail';
 import Skills              from './pages/Skills';
 import ExperiencePage      from './pages/Experience';
 import Contact             from './pages/Contact';
+import Links               from './pages/Links';
 import Login               from './pages/Login';
 import Dashboard           from './dashboard/Dashboard';
 import ProjectsManager     from './dashboard/ProjectsManager';
@@ -48,6 +49,8 @@ export default function App() {
           <Route path="/skills" element={<PublicLayout><Skills /></PublicLayout>} />
           <Route path="/experience" element={<PublicLayout><ExperiencePage /></PublicLayout>} />
           <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+          {/* link-in-bio page for social profiles: standalone, no navbar or footer */}
+          <Route path="/links" element={<Links />} />
           {/* auth */}
           <Route path="/login" element={<Login />} />
           {/* dashboard — protected */}

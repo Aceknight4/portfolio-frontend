@@ -165,6 +165,12 @@
   border-color: transparent;
 }
 
+/* Compact: used on /links, where the name is printed right under the card. */
+.bp-portrait.bp-portrait--compact { --card-w: 208px; padding: 18px 22px 22px 14px; }
+.bp-portrait--compact .bp-portrait__card { padding: 8px; }
+.bp-portrait--compact .bp-portrait__chip--top { top: 20px; left: -22px; }
+.bp-portrait--compact .bp-portrait__chip--bottom { top: auto; bottom: 22px; right: -26px; }
+
 @keyframes bp-portrait-float {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-7px); }

@@ -58,3 +58,7 @@ fallback so deep links (`/projects/3`) survive a refresh.
 - What the Build page offers lives in `src/lib/services.ts`. The Security page lists are at the top of `src/pages/Security.tsx`.
 - `/projects?track=security` and `/projects?track=build` open the full list for one side.
 - After deploying the API with `tracks`, run `seed_portfolio --force` once (or tag projects in the dashboard) so existing projects get their tags.
+
+## Link-in-bio page
+
+`/links` is a standalone page to put in TikTok, Instagram, X or LinkedIn bios. It has no API call, so it opens even when the back end is asleep. The rows live in `src/lib/links.ts`: add an object to the list to add a row, remove one to hide it. Social accounts are not listed yet; add them there once you have decided which ones to show.

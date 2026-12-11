@@ -7,6 +7,8 @@ interface Props {
   role: string;
   location?: string;
   available?: boolean;
+  /** Smaller card without the caption strip, for pages that print the name right below it. */
+  compact?: boolean;
 }
 
 /** Maximum rotation in degrees. Small on purpose: it should feel like a card, not a toy. */
@@ -22,7 +24,7 @@ const PHOTO = `${process.env.PUBLIC_URL || ''}/images/portrait`;
  * a drag there is a scroll. With "reduce motion" on, the CSS turns every
  * transform off and the card is simply a still photo.
  */
-export default function TiltPortrait({ name, role, location, available }: Props) {
+export default function TiltPortrait({ name, role, location, available, compact }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const [broken, setBroken] = useState(false);
@@ -57,7 +59,7 @@ export default function TiltPortrait({ name, role, location, available }: Props)
   if (broken) return null;
 
   return (
-    <div className="bp-portrait" ref={stage} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div className={`bp-portrait${compact ? ' bp-portrait--compact' : ''}`} ref={stage} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="bp-portrait__float">
         <figure className="bp-portrait__card">
           <span className="bp-portrait__plate" aria-hidden="true" />
@@ -78,13 +80,15 @@ export default function TiltPortrait({ name, role, location, available }: Props)
             <span className="bp-portrait__glare" aria-hidden="true" />
           </div>
 
-          <figcaption className="bp-portrait__id">
-            <span className="bp-portrait__name">{name}</span>
-            <span className="bp-portrait__meta">
-              {role}
-              {location ? ` · ${location}` : ''}
-            </span>
-          </figcaption>
+          {!compact && (
+            <figcaption className="bp-portrait__id">
+              <span className="bp-portrait__name">{name}</span>
+              <span className="bp-portrait__meta">
+                {role}
+                {location ? ` · ${location}` : ''}
+              </span>
+            </figcaption>
+          )}
 
           <span className="bp-portrait__corner bp-portrait__corner--tl" aria-hidden="true" />
           <span className="bp-portrait__corner bp-portrait__corner--tr" aria-hidden="true" />
