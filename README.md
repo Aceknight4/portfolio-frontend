@@ -1,7 +1,7 @@
 # AnelGraph - Seppo Anel's portfolio (frontend)
 
 React 19 + TypeScript (Create React App via CRACO), Tailwind, react-router v7.
-Live at https://moiport.netlify.app - API: [`portfolio-api`](https://github.com/Aceknight4/portfolio-api).
+Live at https://anel-graph.netlify.app - API: [`portfolio-api`](https://github.com/Aceknight4/portfolio-api).
 
 ## Run locally
 
