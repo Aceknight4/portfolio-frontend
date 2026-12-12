@@ -1,6 +1,8 @@
 import { useState, FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import ThemeToggle from '../components/Themetoggle';
+import './Login.css';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -25,25 +27,41 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card">
+    <div className="login-page bp-login">
+      <div className="bp-login__toggle"><ThemeToggle /></div>
+      <div className="login-card bp-login__card">
+        <p className="bp-login__eyebrow">Admin only</p>
         <h1>Dashboard login</h1>
-        <p>Admin access only</p>
-        {error && <div className="err">{error}</div>}
+        <p className="bp-login__sub">Sign in to edit projects, skills and messages.</p>
+        {error && <div className="err" role="alert">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Username</label>
-            <input value={username} onChange={e => setUsername(e.target.value)} required autoFocus />
+          <div className="bp-login__field">
+            <label htmlFor="login-username">Username</label>
+            <input
+              id="login-username"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              autoComplete="username"
+              required
+              autoFocus
+            />
           </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+          <div className="bp-login__field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
           </div>
-          <button type="submit" className="btn btn-blue" style={{ width: '100%', justifyContent: 'center', padding: '10px' }}
-            disabled={loading}>
+          <button type="submit" className="bp-login__submit" disabled={loading}>
             {loading ? 'Logging in...' : 'Login →'}
           </button>
         </form>
+        <Link className="bp-login__back" to="/">← Back to the site</Link>
       </div>
     </div>
   );

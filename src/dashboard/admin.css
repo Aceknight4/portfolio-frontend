@@ -1,0 +1,18 @@
+/*
+  The dashboard still uses the original light palette (--bg, --surface, --text in index.css).
+  In dark mode the page text colour turns light, so anything on those light surfaces that does
+  not set its own colour (headings, labels, table cells) became invisible. Pin the text colour here.
+*/
+.dash-layout,
+.dash-layout h1,
+.dash-layout h2,
+.dash-layout h3,
+.dash-layout td,
+.dash-layout label,
+.modal,
+.modal h2,
+.modal label {
+  color: var(--text);
+}
+.dash-layout .data-table th,
+.dash-layout .stat-label { color: var(--muted); }
