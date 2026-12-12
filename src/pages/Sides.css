@@ -55,7 +55,6 @@
 .bp-side-hero {
   padding: 84px 32px 56px;
   border-bottom: 1px solid var(--bp-line);
-  background: var(--bp-bg);
 }
 .bp-side-hero__inner { max-width: 1080px; margin: 0 auto; }
 .bp-side-hero h1 {

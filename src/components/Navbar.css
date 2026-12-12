@@ -5,6 +5,9 @@
   padding: 24px 32px;
   border-bottom: 1px solid var(--bp-line);
   background: var(--bp-bg);
+  background: color-mix(in srgb, var(--bp-bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
 }
 
 .bp-navbar__logo {

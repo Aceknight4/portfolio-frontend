@@ -1,0 +1,133 @@
+/*
+  Court backdrop. Lines use the theme accent at low opacity so text stays
+  readable, and a soft mask keeps the drawing strongest on the right and
+  fades it toward the left where the copy sits.
+*/
+
+.bp-shell {
+  position: relative;
+  isolation: isolate;          /* the backdrop's z-index:-1 stays inside this box */
+  background: var(--bp-bg);
+  min-height: 100vh;
+}
+
+.bp-courtbg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--bp-accent);
+  --cb-line: 0.2;
+  --cb-soft: 0.1;
+  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 78% 46%, #000 25%, rgba(0, 0, 0, 0.35) 100%);
+          mask-image: radial-gradient(ellipse 85% 90% at 78% 46%, #000 25%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+[data-theme='dark'] .bp-courtbg { --cb-line: 0.26; --cb-soft: 0.14; }
+
+/* faint dot grid under the court: the "monitoring screen" feel */
+.bp-courtbg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+  background-size: 28px 28px;
+  opacity: 0.12;
+}
+
+.bp-courtbg__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bp-courtbg__lines path,
+.bp-courtbg__lines circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: var(--cb-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.bp-courtbg__dashed { stroke-dasharray: 6 8; stroke-opacity: var(--cb-soft) !important; }
+
+.bp-courtbg__zone { fill: currentColor; fill-opacity: 0.04; }
+
+.bp-courtbg__flow use {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.8;
+  stroke-dasharray: 2 22;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: bp-courtbg-flow 3.2s linear infinite;
+}
+
+.bp-courtbg__nodes circle { fill: currentColor; fill-opacity: 0.5; }
+
+.bp-courtbg__packets circle {
+  fill: currentColor;
+  fill-opacity: 0.85;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.bp-courtbg__ping {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bp-courtbg-ping 7s ease-out infinite;
+}
+.bp-courtbg__ping--b { animation-delay: 2.3s; }
+.bp-courtbg__ping--c { animation-delay: 4.6s; }
+
+.bp-courtbg__labels text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  fill: currentColor;
+  fill-opacity: 0.55;
+}
+
+.bp-courtbg__scan {
+  color: var(--bp-accent);
+  animation: bp-courtbg-scan 12s linear infinite;
+}
+
+@keyframes bp-courtbg-flow { to { stroke-dashoffset: -24; } }
+
+@keyframes bp-courtbg-ping {
+  0%   { transform: scale(1);  opacity: 0.55; }
+  100% { transform: scale(24); opacity: 0; }
+}
+
+/* the sweep crosses the court, then rests for a few seconds before the next pass */
+@keyframes bp-courtbg-scan {
+  0%   { transform: translateX(0); }
+  70%  { transform: translateX(1300px); }
+  100% { transform: translateX(1300px); }
+}
+
+@media (max-width: 700px) {
+  .bp-courtbg__labels { display: none; }
+  .bp-courtbg {
+    -webkit-mask-image: radial-gradient(ellipse 120% 80% at 70% 40%, #000 20%, rgba(0, 0, 0, 0.4) 100%);
+            mask-image: radial-gradient(ellipse 120% 80% at 70% 40%, #000 20%, rgba(0, 0, 0, 0.4) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-courtbg__flow use,
+  .bp-courtbg__ping,
+  .bp-courtbg__scan { animation: none; }
+  .bp-courtbg__ping,
+  .bp-courtbg__scan,
+  .bp-courtbg__packets { display: none; }
+}

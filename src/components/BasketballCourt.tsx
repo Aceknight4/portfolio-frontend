@@ -2,30 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import './BasketballCourt.css';
 
 /*
- * A small side-on basketball scene: a figure dribbles, gathers, shoots, the
- * ball drops through the net, comes back and the loop repeats. Tap the court
- * (or press the Shoot button) to take a shot straight away.
+ * A small side-on basketball scene: a ball arcs in from off screen, drops
+ * through the net, bounces, rolls away and the next shot arrives. Tap the
+ * court (or press Shoot) to send the next shot straight away.
  *
- * Drawn on a canvas with a tiny hand-rolled physics step. Nothing here
- * re-renders React per frame; only the "makes" counter is state.
- * It stops when scrolled out of view or when the tab is hidden, and with
- * "reduce motion" on it draws one still frame and no loop.
+ * No player is drawn on purpose; it is just the ball and the hoop.
+ * Drawn on a canvas with a tiny hand-rolled physics step. Nothing re-renders
+ * React per frame; only the "makes" counter is state. It stops when scrolled
+ * out of view or when the tab is hidden, and with "reduce motion" on it draws
+ * one still frame and no loop.
  */
 
-type Phase = 'dribble' | 'gather' | 'flight' | 'drop' | 'return';
+type Phase = 'wait' | 'flight' | 'drop' | 'roll';
 
 const H = 176;          // CSS px height of the scene
-const G = 900;          // gravity, px/s²
+const G = 560;          // gravity, px/s²
 const R = 9;            // ball radius
-const DRIBBLE_S = 0.62; // seconds per dribble
-const DRIBBLE_AMP = 46; // how high the ball comes up to the hand
 const RIM_R = 14;       // half the rim width
 
 interface Colors {
   ink: string;
   muted: string;
   line: string;
-  surface: string;
   accent: string;
   ball: string;
   seam: string;
@@ -34,7 +32,6 @@ interface Colors {
 interface Layout {
   W: number;
   floor: number;
-  px: number;    // player x
   rimX: number;
   rimY: number;
 }
@@ -42,25 +39,19 @@ interface Layout {
 interface State {
   phase: Phase;
   t: number;        // seconds in the current phase
-  dp: number;       // dribble clock, in dribbles
-  idle: number;     // seconds since the last shot
-  next: number;     // seconds of dribbling before the next shot
+  next: number;     // seconds to wait before the next shot
   want: boolean;    // a tap asked for a shot
   x: number;
   y: number;
   vx: number;
   vy: number;
   spin: number;
-  fromX: number;
-  fromY: number;
   scored: boolean;
   bounces: number;
   kick: number;     // net sway, 1 -> 0
   pop: number;      // "+1" label, 1 -> 0
 }
 
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
 function readColors(el: HTMLElement): Colors {
@@ -71,7 +62,6 @@ function readColors(el: HTMLElement): Colors {
     ink: v('--bp-ink', '#14181F'),
     muted: v('--bp-muted', '#5B6472'),
     line: v('--bp-line', '#DEDFD8'),
-    surface: v('--bp-surface', '#FFFFFF'),
     accent: v('--bp-accent', '#0B5D6B'),
     ball: dark ? '#F28C45' : '#E4691F',
     seam: dark ? '#1B2027' : '#2A1608',
@@ -80,9 +70,8 @@ function readColors(el: HTMLElement): Colors {
 
 function layoutFor(W: number): Layout {
   const floor = H - 20;
-  const px = Math.max(52, Math.round(W * 0.17));
   const rimX = Math.round(W - Math.max(78, W * 0.2));
-  return { W, floor, px, rimX, rimY: floor - 104 };
+  return { W, floor, rimX, rimY: floor - 104 };
 }
 
 export default function BasketballCourt() {
@@ -108,15 +97,10 @@ export default function BasketballCourt() {
     let colors = readColors(el);
 
     const S: State = {
-      phase: 'dribble', t: 0, dp: 0, idle: 0, next: 2.2, want: false,
-      x: 0, y: 0, vx: 0, vy: 0, spin: 0, fromX: 0, fromY: 0,
+      phase: 'wait', t: 0, next: 0.9, want: false,
+      x: -40, y: 0, vx: 0, vy: 0, spin: 0,
       scored: false, bounces: 0, kick: 0, pop: 0,
     };
-
-    const restPos = () => ({ x: L.px + 26, y: L.floor - R });
-    const rest = restPos();
-    S.x = rest.x;
-    S.y = rest.y;
 
     const size = () => {
       W = Math.max(240, el.clientWidth);
@@ -128,27 +112,21 @@ export default function BasketballCourt() {
     };
 
     /* ── physics / state machine ─────────────────────────────── */
-    const startShot = () => {
-      S.phase = 'gather';
-      S.t = 0;
-      S.fromX = S.x;
-      S.fromY = S.y;
-      S.scored = false;
-      S.bounces = 0;
-    };
-
-    const release = () => {
-      const x0 = L.px + 14;
-      const y0 = L.floor - 98;
-      const apex = R + 5 + Math.random() * 8;                   // top of the arc, near the top edge
+    const launch = () => {
+      const x0 = -R - 6;                                       // starts just off the left edge
+      const y0 = L.floor - 84 - Math.random() * 10;
+      const apex = R + 5 + Math.random() * 10;                 // top of the arc, near the top edge
       const vy0 = -Math.sqrt(2 * G * Math.max(20, y0 - apex));
       const t = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * G * (L.rimY - y0))) / G; // time to come down to rim height
       S.x = x0;
       S.y = y0;
       S.vy = vy0;
       S.vx = (L.rimX - x0) / t;
+      S.spin = 0;
       S.phase = 'flight';
       S.t = 0;
+      S.scored = false;
+      S.bounces = 0;
     };
 
     const step = (dt: number) => {
@@ -157,24 +135,11 @@ export default function BasketballCourt() {
       S.t += dt;
 
       switch (S.phase) {
-        case 'dribble': {
-          S.dp += dt / DRIBBLE_S;
-          const f = S.dp % 1;
-          const h = DRIBBLE_AMP * (1 - Math.pow(2 * f - 1, 2));
-          S.x = L.px + 26;
-          S.y = L.floor - R - h;
-          S.idle += dt;
-          if (S.want || S.idle > S.next) {
+        case 'wait': {
+          if (S.want || S.t > S.next) {
             S.want = false;
-            startShot();
+            launch();
           }
-          break;
-        }
-        case 'gather': {
-          const k = easeOut(clamp01(S.t / 0.3));
-          S.x = S.fromX + (L.px + 14 - S.fromX) * k;
-          S.y = S.fromY + (L.floor - 98 - S.fromY) * k;
-          if (S.t >= 0.34) release();
           break;
         }
         case 'flight':
@@ -182,7 +147,7 @@ export default function BasketballCourt() {
           S.vy += G * dt;
           S.x += S.vx * dt;
           S.y += S.vy * dt;
-          S.spin += dt * (S.phase === 'flight' ? -9 : 4);
+          S.spin += dt * (S.phase === 'flight' ? 7 : 3);
           if (S.phase === 'flight' && !S.scored && S.vy > 0 && S.y >= L.rimY) {
             S.scored = true;
             S.kick = 1;
@@ -194,32 +159,35 @@ export default function BasketballCourt() {
           }
           if (S.phase === 'drop' && S.y > L.floor - R) {
             S.y = L.floor - R;
-            S.vy = -S.vy * 0.5;
-            S.vx *= 0.6;
+            S.vy = -S.vy * 0.55;
             S.bounces += 1;
           }
-          if (S.phase === 'drop' && (S.bounces >= 3 || S.t > 1.5)) {
-            S.phase = 'return';
+          if (S.phase === 'drop' && (S.bounces >= 3 || S.t > 1.8)) {
+            S.y = L.floor - R;
+            S.vy = 0;
+            S.vx = -240;
+            S.phase = 'roll';
             S.t = 0;
-            S.fromX = S.x;
-            S.fromY = S.y;
           }
           break;
         }
-        case 'return': {
-          const k = ease(clamp01(S.t / 0.6));
-          const r = restPos();
-          S.x = S.fromX + (r.x - S.fromX) * k;
-          S.y = S.fromY + (r.y - S.fromY) * k;
-          if (S.t >= 0.6) {
-            S.phase = 'dribble';
+        case 'roll': {
+          S.x += S.vx * dt;
+          S.spin += (S.vx / R) * dt;
+          if (S.want) {
+            S.want = false;
+            launch();
+          } else if (S.x < -R - 10) {
+            S.phase = 'wait';
             S.t = 0;
-            S.dp = 0;
-            S.idle = 0;
-            S.next = 2 + Math.random() * 1.6;
+            S.next = 0.7 + Math.random() * 1.2;
           }
           break;
         }
+      }
+      if (S.phase === 'drop' && S.want) {
+        S.want = false;
+        launch();
       }
     };
 
@@ -256,60 +224,6 @@ export default function BasketballCourt() {
       ctx.stroke();
       ctx.restore();
       ctx.restore();
-    };
-
-    const drawPlayer = () => {
-      const { px, floor } = L;
-      let bob = 0;
-      let lean = 3;
-      if (S.phase === 'gather') bob = 4 * Math.sin(Math.PI * clamp01(S.t / 0.34));
-      if (S.phase === 'flight') bob = -7 * Math.sin(Math.PI * clamp01(S.t / 0.5));
-      if (S.phase === 'dribble') lean = 3 + Math.sin(S.dp * Math.PI * 2) * 0.8;
-
-      const hip = { x: px, y: floor - 44 + bob };
-      const sh = { x: px + lean, y: floor - 76 + bob };
-      const head = { x: sh.x + 2, y: floor - 88 + bob };
-
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 3;
-
-      // legs: a knee bend that follows the dribble
-      const flex = S.phase === 'dribble' ? Math.sin(S.dp * Math.PI * 2) * 1.5 : 0;
-      const kneeA = { x: px + 7, y: floor - 22 + bob * 0.5 };
-      const kneeB = { x: px - 3 + flex, y: floor - 22 + bob * 0.5 };
-      ctx.beginPath();
-      ctx.moveTo(hip.x, hip.y);
-      ctx.lineTo(kneeA.x, kneeA.y);
-      ctx.lineTo(px + 11, floor);
-      ctx.moveTo(hip.x, hip.y);
-      ctx.lineTo(kneeB.x, kneeB.y);
-      ctx.lineTo(px - 9, floor);
-      ctx.stroke();
-
-      // torso and back arm
-      line(hip.x, hip.y, sh.x, sh.y);
-      ctx.globalAlpha = 0.55;
-      line(sh.x, sh.y, px - 10, floor - 58 + bob);
-      ctx.globalAlpha = 1;
-
-      // shooting arm follows the ball, or reaches up after release
-      let hand = { x: S.x - 2, y: Math.max(sh.y + 12, S.y - R) };
-      if (S.phase === 'gather') hand = { x: S.x, y: S.y + R * 0.6 };
-      if (S.phase === 'flight') {
-        const up = 1 - clamp01((S.t - 0.35) / 0.5);
-        hand = { x: sh.x + 12 + 2 * up, y: sh.y - 26 * up - 6 };
-      }
-      if (S.phase === 'drop' || S.phase === 'return') hand = { x: px + 14, y: floor - 56 + bob };
-      line(sh.x, sh.y, hand.x, hand.y);
-
-      // head
-      ctx.beginPath();
-      ctx.arc(head.x, head.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = colors.surface;
-      ctx.fill();
-      ctx.stroke();
     };
 
     const drawHoop = (front: boolean) => {
@@ -353,28 +267,33 @@ export default function BasketballCourt() {
       ctx.lineWidth = 2;
       line(10, L.floor + 1, W - 10, L.floor + 1);
 
-      // ball shadow, sized by height
+      const onScreen = S.x > -R * 2 && S.x < W + R * 2;
       const height = Math.max(0, L.floor - R - S.y);
-      const shadowW = R * (1.5 - clamp01(height / 160) * 0.7);
-      ctx.fillStyle = colors.ink;
-      ctx.globalAlpha = 0.14 * (1 - clamp01(height / 200) * 0.6);
-      ctx.beginPath();
-      ctx.ellipse(S.x, L.floor + 1, shadowW, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+
+      // ball shadow, sized by height
+      if (onScreen) {
+        const shadowW = R * (1.5 - clamp01(height / 160) * 0.7);
+        ctx.fillStyle = colors.ink;
+        ctx.globalAlpha = 0.14 * (1 - clamp01(height / 200) * 0.6);
+        ctx.beginPath();
+        ctx.ellipse(S.x, L.floor + 1, shadowW, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
 
       drawHoop(false);
-      drawPlayer();
 
-      // squash on the floor
-      let sx = 1;
-      let sy = 1;
-      if (height < 6 && (S.phase === 'dribble' || S.phase === 'drop')) {
-        const q = 1 - height / 6;
-        sy = 1 - 0.22 * q;
-        sx = 1 + 0.16 * q;
+      if (onScreen) {
+        // squash on the floor
+        let sx = 1;
+        let sy = 1;
+        if (height < 6 && S.phase === 'drop') {
+          const q = 1 - height / 6;
+          sy = 1 - 0.22 * q;
+          sx = 1 + 0.16 * q;
+        }
+        drawBall(S.x, S.y, S.spin, sx, sy);
       }
-      drawBall(S.x, S.y, S.spin, sx, sy);
       drawHoop(true);
 
       // "+1" floating up from the rim
@@ -415,10 +334,15 @@ export default function BasketballCourt() {
 
     shoot.current = () => {
       if (reduced) return;
-      if (S.phase === 'dribble') S.want = true;
+      if (S.phase !== 'flight') S.want = true;
     };
 
     size();
+    if (reduced) {
+      // One still frame: the ball resting under the hoop.
+      S.x = L.rimX - 30;
+      S.y = L.floor - R;
+    }
     draw();
 
     const io = new IntersectionObserver((entries) => {
@@ -430,9 +354,11 @@ export default function BasketballCourt() {
 
     const ro = new ResizeObserver(() => {
       size();
-      const r = restPos();
-      if (S.phase === 'dribble') { S.x = r.x; }
-      if (reduced) { S.x = r.x; S.y = r.y; draw(); }
+      if (reduced) {
+        S.x = L.rimX - 30;
+        S.y = L.floor - R;
+        draw();
+      }
     });
     ro.observe(el);
 

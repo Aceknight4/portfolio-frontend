@@ -19,18 +19,29 @@ import ExperienceManager   from './dashboard/ExperienceManager';
 import MessagesInbox       from './dashboard/MessagesInbox';
 import ProfileEditor       from './dashboard/ProfileEditor';
 import Footer from './components/Footer';
+import CourtBackdrop from './components/CourtBackdrop';
 import { ApiStatusProvider, ApiStatusBanner } from './components/ApiStatus';
 
 
+/** Public pages sit on the court backdrop; the dashboard and login stay plain. */
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="bp-shell">
+      <CourtBackdrop />
+      {children}
+    </div>
+  );
+}
+
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <Shell>
       <a href="#main" className="bp-skip-link">Skip to content</a>
       <Navbar />
       <ApiStatusBanner />
       <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
-    </>
+    </Shell>
   );
 }
 
@@ -50,7 +61,7 @@ export default function App() {
           <Route path="/experience" element={<PublicLayout><ExperiencePage /></PublicLayout>} />
           <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
           {/* link-in-bio page for social profiles: standalone, no navbar or footer */}
-          <Route path="/links" element={<Links />} />
+          <Route path="/links" element={<Shell><Links /></Shell>} />
           {/* auth */}
           <Route path="/login" element={<Login />} />
           {/* dashboard — protected */}

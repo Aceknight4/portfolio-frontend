@@ -8,5 +8,4 @@
   flex-wrap: wrap;
   gap: 10px;
   border-top: 1px solid var(--bp-line);
-  background: var(--bp-bg);
 }

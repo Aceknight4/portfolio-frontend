@@ -3,8 +3,10 @@
   padding: 110px 32px 90px;
   border-bottom: 1px solid var(--bp-line);
   overflow: hidden;
-  background: var(--bp-bg);
 }
+
+/* The court backdrop replaces the old corner drawing. */
+.bp-hero__blueprint { display: none; }
 
 .bp-hero__inner {
   max-width: 1080px;
